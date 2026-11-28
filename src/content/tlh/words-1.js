@@ -12,12 +12,12 @@ window.LB_LESSON = {
   rollup: false,
   recallPrompt: "Read the meaning, say the Klingon out loud, then reveal.",
   cards: [
-    { prompt: "Hello (lit. 'What do you want?')", answer: "nuqneH", hint: "Nook nekh", audio: "" },
-    { prompt: "what?", answer: "nuq", hint: "Nook", audio: "" },
-    { prompt: "want", answer: "neH", hint: "Nekh", audio: "" },
-    { prompt: "approach / proceed", answer: "ghoS", hint: "Ghohsh", audio: "" },
-    { prompt: "here", answer: "naDev", hint: "Nah dev", audio: "" },
-    { prompt: "how?", answer: "chay'", hint: "Chai'", audio: "" }
+    { id: "words-1.001", prompt: "Hello (lit. 'What do you want?')", answer: "nuqneH", hint: "Nook nekh", audio: "" },
+    { id: "words-1.002", prompt: "what?", answer: "nuq", hint: "Nook", audio: "" },
+    { id: "words-1.003", prompt: "want", answer: "neH", hint: "Nekh", audio: "" },
+    { id: "words-1.004", prompt: "approach / proceed", answer: "ghoS", hint: "Ghohsh", audio: "" },
+    { id: "words-1.005", prompt: "here", answer: "naDev", hint: "Nah dev", audio: "" },
+    { id: "words-1.006", prompt: "how?", answer: "chay'", hint: "Chai'", audio: "" }
   ]
 };
 (window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "tlh/words-1", title: "Hello: Words", rollup: false });

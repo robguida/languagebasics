@@ -7,10 +7,11 @@
  *     id:          "sq/lesson-1",                 // string, for the selector
  *     title:       "Numbers: 1-10",               // shown in <h1>
  *     revealMs:    5000,                           // optional, default 5000
- *     cards: [ { prompt, answer, hint, audio }, ... ]
+ *     cards: [ { id, prompt, answer, hint, audio }, ... ]
  *   }
  *
  * Generic card schema (the test suite validates against this):
+ *   id      : string         optional  -> stable card id (LB-56); invalid => null
  *   prompt  : string|number  required  -> the prompt shown first
  *   answer  : string         required  -> the answer word(s); " | " => line break
  *   hint    : string         optional  -> pronunciation (may be "")
@@ -159,6 +160,24 @@
     return raw;
   }
 
+  /* LB-56: a card id is an opaque label written by the build (slug + "." +
+   * at least 3 digits). The same pattern as CARD_ID_RE in scripts/build-data.js;
+   * a test checks the two match. It refuses "", "__proto__", spaces and text. */
+  var CARD_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*\.[0-9]{3,}$/;
+
+  function isCardId(id) {
+    return typeof id === "string" && CARD_ID_RE.test(id);
+  }
+
+  /* The card's id if valid, else null. A present but invalid id warns once;
+   * the card still plays (it just has no id). */
+  function cardIdOf(raw, index) {
+    if (!Object.prototype.hasOwnProperty.call(raw, "id") || raw.id == null) return null;
+    if (isCardId(raw.id)) return raw.id;
+    console.warn("[engine] card #" + index + ": ignoring an invalid card id", raw.id);
+    return null;
+  }
+
   /* Normalize and validate one raw card. Returns a clean card object, or
    * null if the card is unusable. LOOP RESILIENCE (global rule): the caller
    * skips nulls and keeps going — one bad card never aborts the deck. */
@@ -176,6 +195,7 @@
       return null;
     }
     return {
+      id: cardIdOf(raw, index),
       prompt: String(raw.prompt),
       answer: String(raw.answer),
       hint: raw.hint == null ? "" : String(raw.hint),
@@ -184,13 +204,25 @@
     };
   }
 
+  /* LB-56: within one deck an id names one card. A later card whose id was
+   * already seen keeps playing with id null (the build never makes this;
+   * it guards hand-made lessons). Never aborts the deck. */
   function buildDeck(lesson) {
     var out = [];
+    var seenIds = Object.create(null);
     var rawCards = (lesson && Array.isArray(lesson.cards)) ? lesson.cards : [];
     for (var i = 0; i < rawCards.length; i++) {
       var card; // resilience: a throw inside normalize must not kill the loop
       try {
         card = normalizeCard(rawCards[i], i);
+        if (card && card.id !== null) {
+          if (seenIds[card.id]) {
+            console.warn("[engine] card #" + i + ": card id already used in this deck; ignoring it", card.id);
+            card.id = null;
+          } else {
+            seenIds[card.id] = true;
+          }
+        }
       } catch (err) {
         console.warn("[engine] skipping card #" + i + ": threw during parse", err);
         card = null;
@@ -1044,7 +1076,11 @@
     DEFAULTS: DEFAULTS,
     COPY: COPY,
     RATING_LOCK_MS: RATING_LOCK_MS,
-    // Test seam: swap the wall clock used by the rating lock.
+    // Test seams. _buildDeck: the normalized deck for a lesson (LB-56 id checks).
+    // CARD_ID_RE: the card id pattern (checked against the build's).
+    _buildDeck: buildDeck,
+    CARD_ID_RE: CARD_ID_RE,
+    // Swap the wall clock used by the rating lock.
     _setClock: function (fn) {
       clock = (typeof fn === "function") ? fn : function () { return Date.now(); };
     }

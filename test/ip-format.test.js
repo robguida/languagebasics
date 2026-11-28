@@ -460,8 +460,8 @@ test("output: the exact text of a lesson file with a notice", () => {
     '  title: "One",',
     "  revealMs: 5000,",
     "  cards: [",
-    '    { prompt: 0, answer: "zero", hint: "Zee", audio: "" },',
-    '    { prompt: 1, answer: "one", hint: "Wun", audio: "" }',
+    '    { id: "lesson-1.001", prompt: 0, answer: "zero", hint: "Zee", audio: "" },',
+    '    { id: "lesson-1.002", prompt: 1, answer: "one", hint: "Wun", audio: "" }',
     "  ]",
     "};",
     '(window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "xx/lesson-1", title: "One" });',
@@ -553,7 +553,7 @@ test("output: the same data builds the same bytes twice", () => {
 
 /* ------------------------------------------- 4. the writer's second check */
 
-const modelLesson = { slug: "a", title: "A", rollup: true, cards: [{ prompt: "p", answer: "a", hint: "h", audio: "" }] };
+const modelLesson = { slug: "a", title: "A", rollup: true, cards: [{ id: "a.001", prompt: "p", answer: "a", hint: "h", audio: "" }] };
 
 test("writer: renderLesson refuses a notice line with a line break (a second check after validation)", () => {
   for (const bad of ["a" + ch(10) + "b", "a" + ch(13) + "b", "a" + LS + "b", "a" + PS + "b"]) {

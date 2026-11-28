@@ -10,10 +10,10 @@ window.LB_LESSON = {
   title: "Klingon (tlhIngan Hol) Alphabet: Letter Groups",
   revealMs: 5000,
   cards: [
-    { prompt: "ch", answer: "Ch (as in CHurch)", hint: "cha' (Chah', two) / Soch (Shohch, seven) / yuch (Yooch, chocolate)", audio: "" },
-    { prompt: "gh", answer: "Gh (a gargled, buzzing kh)", hint: "vagh (Vahgh, five) / jagh (Jahgh, enemy) / ghoS (Ghohsh, approach)", audio: "" },
-    { prompt: "ng", answer: "Ng (as in siNG; can start a word)", hint: "pong (Pohng, name) / Qong (Kkhohng, sleep) / ngeD (Nged, easy)", audio: "" },
-    { prompt: "tlh", answer: "Tl (a t sliding into a breathy l)", hint: "batlh (Bahtl, honor) / tlhutlh (Tlootl, drink) / vatlh (Vahtl, hundred)", audio: "" }
+    { id: "alphabet-digraphs.001", prompt: "ch", answer: "Ch (as in CHurch)", hint: "cha' (Chah', two) / Soch (Shohch, seven) / yuch (Yooch, chocolate)", audio: "" },
+    { id: "alphabet-digraphs.002", prompt: "gh", answer: "Gh (a gargled, buzzing kh)", hint: "vagh (Vahgh, five) / jagh (Jahgh, enemy) / ghoS (Ghohsh, approach)", audio: "" },
+    { id: "alphabet-digraphs.003", prompt: "ng", answer: "Ng (as in siNG; can start a word)", hint: "pong (Pohng, name) / Qong (Kkhohng, sleep) / ngeD (Nged, easy)", audio: "" },
+    { id: "alphabet-digraphs.004", prompt: "tlh", answer: "Tl (a t sliding into a breathy l)", hint: "batlh (Bahtl, honor) / tlhutlh (Tlootl, drink) / vatlh (Vahtl, hundred)", audio: "" }
   ]
 };
 (window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "tlh/alphabet-digraphs", title: "Klingon (tlhIngan Hol) Alphabet: Letter Groups" });

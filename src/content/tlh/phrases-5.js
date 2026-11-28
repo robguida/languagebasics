@@ -12,12 +12,12 @@ window.LB_LESSON = {
   rollup: false,
   recallPrompt: "Read the meaning, say the Klingon out loud, then reveal.",
   cards: [
-    { prompt: "Do you speak Klingon?", answer: "tlhIngan Hol Dajatlh'a'?", hint: "Tlih ngahn khohl dah jahtl 'ah'", audio: "" },
-    { prompt: "I can't speak Klingon", answer: "tlhIngan Hol vIjatlhlaHbe'", hint: "Tlih ngahn khohl vih jahtl lahkh beh'", audio: "" },
-    { prompt: "I need help (lit. 'I demand help.')", answer: "QaH vIpoQ", hint: "Kkhahkh vih pohkkh", audio: "" },
-    { prompt: "I need a doctor (lit. 'I demand a doctor.')", answer: "Qel vIpoQ", hint: "Kkhel vih pohkkh", audio: "" },
-    { prompt: "I have a headache.", answer: "jIwuQ", hint: "Jih wookkh", audio: "" },
-    { prompt: "Hurry up!", answer: "tugh!", hint: "Toogh", audio: "" }
+    { id: "phrases-5.001", prompt: "Do you speak Klingon?", answer: "tlhIngan Hol Dajatlh'a'?", hint: "Tlih ngahn khohl dah jahtl 'ah'", audio: "" },
+    { id: "phrases-5.002", prompt: "I can't speak Klingon", answer: "tlhIngan Hol vIjatlhlaHbe'", hint: "Tlih ngahn khohl vih jahtl lahkh beh'", audio: "" },
+    { id: "phrases-5.003", prompt: "I need help (lit. 'I demand help.')", answer: "QaH vIpoQ", hint: "Kkhahkh vih pohkkh", audio: "" },
+    { id: "phrases-5.004", prompt: "I need a doctor (lit. 'I demand a doctor.')", answer: "Qel vIpoQ", hint: "Kkhel vih pohkkh", audio: "" },
+    { id: "phrases-5.005", prompt: "I have a headache.", answer: "jIwuQ", hint: "Jih wookkh", audio: "" },
+    { id: "phrases-5.006", prompt: "Hurry up!", answer: "tugh!", hint: "Toogh", audio: "" }
   ]
 };
 (window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "tlh/phrases-5", title: "Klingon (tlhIngan Hol) Basics: Help & Connecting", rollup: false });
