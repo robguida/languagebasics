@@ -54,8 +54,8 @@ function failOnErrors(result, dirs) {
  *   languages: [{ code, name, order, defaultLesson ("code/slug"), groups: [{ label, lessons }] }]
  *   lessons:   [{ id, code, slug, file, group, label, title, parked, count, revealMs, rollup, recallPrompt }]
  *              in language order, then data order.
- *   docs:      the raw parsed JSON of each file (for checks on card ids, which the build
- *              never writes out).
+ *   docs:      the raw parsed JSON of each file (for checks on card ids, retired ids
+ *              and notes).
  */
 function dataFromSources(sources, dirs) {
   const parsed = build.parseSources(sources);

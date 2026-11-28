@@ -164,14 +164,16 @@ test("corrupt JSON / wrong version under the key -> empty progress, no throw", (
   }
 });
 
-test("knownMap: { prompt: true } only for cards whose last rating was knew", () => {
+test("knownMap: { card key: true } only for deck cards whose last rating was knew", () => {
   const { P } = loadProgress();
   P.record("sq/lesson-1", "1", true, 1);
   P.record("sq/lesson-1", "2", false, 1);
-  const m = P.knownMap("sq/lesson-1");
-  assert.equal(m["1"], true);
-  assert.equal(m["2"], undefined);
+  // LB-56: keyed by card key over the loaded deck ("p:<prompt>" for id-less cards).
+  const m = P.knownMap("sq/lesson-1", deck(2));
+  assert.equal(m["p:1"], true);
+  assert.equal(m["p:2"], undefined);
   assert.equal(Object.keys(m).length, 1);
+  assert.equal(Object.keys(P.knownMap("sq/lesson-1")).length, 0, "no deck -> {}");
 });
 
 /* ------------------------------ personal best ----------------------------- */
@@ -287,7 +289,7 @@ test('a stored "__proto__" card key is skipped; it never swaps the cards map pro
   assert.equal(Object.keys(lesson.cards).join(","), "7", "only the real card is kept");
   assert.equal(lesson.cards.r, undefined, "the bad record did not become the prototype");
   assert.equal(P.isKnown("sq/lesson-1", "7"), true);
-  assert.deepEqual(Object.keys(P.knownMap("sq/lesson-1")), ["7"]);
+  assert.deepEqual(Object.keys(P.knownMap("sq/lesson-1", [{ prompt: "7" }, { prompt: "__proto__" }])), ["p:7"]);
   assert.equal(({}).r, undefined, "no global pollution");
 });
 

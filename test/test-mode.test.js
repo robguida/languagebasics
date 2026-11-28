@@ -33,14 +33,18 @@ function lessonOf(n, extra) {
   return Object.assign({ id: "sq/test-mode", title: "Test Mode", revealMs: 5000, cards }, extra || {});
 }
 
-/* Spies standing in for LBProgress + LBStreak (counts every call). */
+/* Spies standing in for LBProgress + LBStreak (counts every call).
+ * LB-56: the engine passes the whole card to record, and knownMap is keyed by
+ * the card key ("p:<prompt>" for these id-less cards). opts.known stays keyed
+ * by prompt for readability. */
 function spies(opts) {
   opts = opts || {};
   const calls = { record: [], best: [], mark: 0, knownMap: 0 };
   const known = opts.known || {};
+  const promptOf = (card) => String(card && typeof card === "object" ? card.prompt : card);
   const LBProgress = {
-    record(id, prompt, knew) { calls.record.push({ id, prompt: String(prompt), knew }); known[String(prompt)] = knew === true; return true; },
-    knownMap() { calls.knownMap++; const m = {}; for (const k of Object.keys(known)) if (known[k]) m[k] = true; return m; },
+    record(id, card, knew) { calls.record.push({ id, prompt: promptOf(card), knew }); known[promptOf(card)] = knew === true; return true; },
+    knownMap() { calls.knownMap++; const m = {}; for (const k of Object.keys(known)) if (known[k]) m["p:" + k] = true; return m; },
     knownCount(id, deck) { let k = 0; for (const c of deck) if (known[String(c.prompt)]) k++; return { known: k, total: deck.length }; },
     recordTestResult(id, score, of) { calls.best.push({ score, of }); return opts.bestResult ? opts.bestResult(score, of) : { status: "new", best: { score, of } }; },
     isPersistent() { return opts.persistent !== false; },

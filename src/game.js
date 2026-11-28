@@ -11,6 +11,11 @@
  *   - the rating -> event mapping ({ card, gotIt }),
  *   - the results summary (how many known, which were missed).
  *
+ * LB-56: cards are matched by an in-memory card key (cardKey): "id:<card id>"
+ * for a card with a valid id, else "p:<prompt>". The known map, the missed
+ * list and the practice-again pool all use it, so a reworded prompt keeps its
+ * card. The key is never stored.
+ *
  * LB-36 retired the 5/10/20 count choices, the score percent and the
  * time-used math. The learner rates each card; nothing is timed for scoring.
  *
@@ -63,24 +68,42 @@
     return out;
   }
 
-  function promptKey(card) {
-    if (!card || typeof card !== "object" || card.prompt == null) return null;
-    var k = String(card.prompt);
-    return k === "" ? null : k;
+  var hasOwn = Object.prototype.hasOwnProperty;
+
+  /* LB-56: a card id is an opaque label written by the build. The same
+   * pattern as CARD_ID_RE in scripts/build-data.js (and engine.js /
+   * progress.js); a test checks they match. */
+  var CARD_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*\.[0-9]{3,}$/;
+
+  /* cardKey(card) -> the in-memory card key: "id:<id>" for a card with a valid
+   * id, else "p:<prompt>"; null for a card with no usable prompt (skipped).
+   * The prefixes keep a prompt that looks like an id (e.g. "3.141") from ever
+   * meeting one. Never stored. Never throws. */
+  function cardKey(card) {
+    try {
+      if (!card || typeof card !== "object" || card.prompt == null) return null;
+      var p = String(card.prompt);
+      if (p === "") return null;
+      var id = card.id;
+      if (hasOwn.call(card, "id") && typeof id === "string" && CARD_ID_RE.test(id)) return "id:" + id;
+      return "p:" + p;
+    } catch (err) {
+      return null;
+    }
   }
 
   /* buildTestPool(deck, knownMap, rng) -> the cards for one FULL test:
    * cards NOT known first (shuffled), then known cards (shuffled), cut to
-   * testSize(deck). knownMap is { "<prompt>": true } (LBProgress.knownMap).
+   * testSize(deck). knownMap is { "<card key>": true } (LBProgress.knownMap).
    * A bad deck entry is skipped, never aborts. Pure; returns a NEW array. */
   function buildTestPool(deck, knownMap, rng) {
     var list = Array.isArray(deck) ? deck : [];
     var known = (knownMap && typeof knownMap === "object") ? knownMap : {};
     var unknownCards = [], knownCards = [];
     for (var i = 0; i < list.length; i++) {
-      var key = promptKey(list[i]);
+      var key = cardKey(list[i]);
       if (key === null) continue; // skip a bad card, keep going
-      if (Object.prototype.hasOwnProperty.call(known, key) && known[key] === true) {
+      if (hasOwn.call(known, key) && known[key] === true) {
         knownCards.push(list[i]);
       } else {
         unknownCards.push(list[i]);
@@ -91,23 +114,21 @@
     return shuffle(unknownCards, rng).concat(shuffle(knownCards, rng)).slice(0, size);
   }
 
-  /* buildRetryPool(deck, missedPrompts, rng) -> the practice-again pool: the
-   * deck cards whose prompt is in missedPrompts, each once, shuffled. Prompts
-   * no longer in the deck are skipped. Empty/none => []. Pure. */
-  function buildRetryPool(deck, missedPrompts, rng) {
+  /* buildRetryPool(deck, missedKeys, rng) -> the practice-again pool: the
+   * deck cards whose card key is in missedKeys (from reviewList), each once,
+   * shuffled. Keys no longer in the deck are skipped. Empty/none => []. Pure. */
+  function buildRetryPool(deck, missedKeys, rng) {
     var list = Array.isArray(deck) ? deck : [];
-    var wanted = {};
-    var missed = Array.isArray(missedPrompts) ? missedPrompts : [];
+    var wanted = Object.create(null);
+    var missed = Array.isArray(missedKeys) ? missedKeys : [];
     for (var i = 0; i < missed.length; i++) {
-      if (missed[i] == null) continue;
-      var k = String(missed[i]);
-      if (k !== "") wanted[k] = true;
+      if (typeof missed[i] !== "string" || missed[i] === "") continue; // skip, keep going
+      wanted[missed[i]] = true;
     }
-    var out = [], seen = {};
+    var out = [], seen = Object.create(null);
     for (var j = 0; j < list.length; j++) {
-      var key = promptKey(list[j]);
-      if (key === null || !Object.prototype.hasOwnProperty.call(wanted, key) ||
-          Object.prototype.hasOwnProperty.call(seen, key)) continue;
+      var key = cardKey(list[j]);
+      if (key === null || wanted[key] !== true || seen[key] === true) continue;
       seen[key] = true;
       out.push(list[j]);
     }
@@ -141,23 +162,27 @@
     for (var i = 0; i < events.length; i++) {
       var e = events[i];
       if (!e || e.gotIt === true) continue;
-      if (promptKey(e.card) === null) continue;
+      if (cardKey(e.card) === null) continue;
       out.push(e.card);
     }
     return out;
   }
 
-  /* reviewList(events) -> the prompts (as strings) of the missed cards. */
+  /* reviewList(events) -> the card keys (see cardKey) of the missed cards, in
+   * the order they were seen. Feeds buildRetryPool. */
   function reviewList(events) {
     var cards = missedCards(events);
     var out = [];
-    for (var i = 0; i < cards.length; i++) out.push(String(cards[i].prompt));
+    for (var i = 0; i < cards.length; i++) {
+      var key = cardKey(cards[i]);
+      if (key !== null) out.push(key);
+    }
     return out;
   }
 
   /* summarize(events) -> { total, gotIt, review, missed }
    * total  = cards rated, gotIt = "I knew it" count,
-   * review = missed prompts, missed = missed cards. Never throws. */
+   * review = missed card keys, missed = missed cards. Never throws. */
   function summarize(events) {
     var list = Array.isArray(events) ? events : [];
     return {
@@ -174,6 +199,8 @@
     clampCount: clampCount,
     testSize: testSize,
     shuffle: shuffle,
+    cardKey: cardKey,
+    CARD_ID_RE: CARD_ID_RE,
     buildTestPool: buildTestPool,
     buildRetryPool: buildRetryPool,
     makeSelfRateEvent: makeSelfRateEvent,

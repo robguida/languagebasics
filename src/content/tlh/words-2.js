@@ -12,13 +12,13 @@ window.LB_LESSON = {
   rollup: false,
   recallPrompt: "Read the meaning, say the Klingon out loud, then reveal.",
   cards: [
-    { prompt: "Goodbye (lit. 'Success!')", answer: "Qapla'", hint: "Kkhahp lah'", audio: "" },
-    { prompt: "honor", answer: "batlh", hint: "Bahtl", audio: "" },
-    { prompt: "remember", answer: "qaw", hint: "Kow", audio: "" },
-    { prompt: "Let's go! / Come on!", answer: "Ha'", hint: "Khah'", audio: "" },
-    { prompt: "from", answer: "vo'", hint: "Voh'", audio: "" },
-    { prompt: "here", answer: "naDev", hint: "Nah dev", audio: "" },
-    { prompt: "approach / proceed", answer: "ghoS", hint: "Ghohsh", audio: "" }
+    { id: "words-2.001", prompt: "Goodbye (lit. 'Success!')", answer: "Qapla'", hint: "Kkhahp lah'", audio: "" },
+    { id: "words-2.002", prompt: "honor", answer: "batlh", hint: "Bahtl", audio: "" },
+    { id: "words-2.003", prompt: "remember", answer: "qaw", hint: "Kow", audio: "" },
+    { id: "words-2.004", prompt: "Let's go! / Come on!", answer: "Ha'", hint: "Khah'", audio: "" },
+    { id: "words-2.005", prompt: "from", answer: "vo'", hint: "Voh'", audio: "" },
+    { id: "words-2.006", prompt: "here", answer: "naDev", hint: "Nah dev", audio: "" },
+    { id: "words-2.007", prompt: "approach / proceed", answer: "ghoS", hint: "Ghohsh", audio: "" }
   ]
 };
 (window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "tlh/words-2", title: "Goodbye: Words", rollup: false });

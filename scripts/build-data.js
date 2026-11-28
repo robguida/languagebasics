@@ -31,8 +31,10 @@
  *     languages.js entry (through the same S() writer as every other string),
  *     ONLY when it is non-empty. A language with no notice (every natural one)
  *     gets no such key, so its manifest entry is byte-for-byte what it was
- *   - card ids, card notes, retired ids and the ip status, freeOnly and ruling
- *     stay in the JSON; they are never written to src/
+ *   - every card line starts with the card's id (LB-56); a cardRefs deck card
+ *     carries its source card's id. Ids are opaque labels (slug + number)
+ *   - card notes, retired ids and the ip status, freeOnly and ruling stay in
+ *     the JSON; they are never written to src/
  *
  * Error handling: every data file and every card is checked, and checking goes
  * on after an error so one run lists them all, each with its file and place
@@ -426,7 +428,10 @@ function validateLanguage(where, fileCode, doc) {
               const np = textProblem(c.note, 1, LIMITS.note, false);
               if (np) { err(`${cp}.note`, np); ok = false; }
             }
-            const card = { prompt: c.prompt, answer: c.answer, hint: c.hint, audio: c.audio === undefined ? "" : c.audio };
+            // The card id rides on the model and is written first on the card
+            // line (LB-56). A cardRefs deck points at this same object, so it
+            // carries the source card's id.
+            const card = { id: c.id, prompt: c.prompt, answer: c.answer, hint: c.hint, audio: c.audio === undefined ? "" : c.audio };
             if (typeof c.note === "string" && ok) card.note = c.note;
             if (typeof c.id === "string" && !cardIds.has(c.id)) cardIds.set(c.id, { place: cp, card });
             if (ok) lesson.cards.push(card);
@@ -523,8 +528,13 @@ function renderLesson(code, lesson, notice) {
   if (lesson.recallPrompt !== undefined) lines.push(`  recallPrompt: ${S(lesson.recallPrompt)},`);
   lines.push("  cards: [");
   lesson.cards.forEach((c, i) => {
+    // Validation already requires a valid id on every card; this is the last
+    // step before disk, so it checks again and throws (nothing is written).
+    if (typeof c.id !== "string" || !CARD_ID_RE.test(c.id)) {
+      throw new Error(`${id} card ${i}: no valid card id; refusing to write the card line`);
+    }
     const comma = i < lesson.cards.length - 1 ? "," : "";
-    lines.push(`    { prompt: ${S(c.prompt)}, answer: ${S(c.answer)}, hint: ${S(c.hint)}, audio: ${S(c.audio)} }${comma}`);
+    lines.push(`    { id: ${S(c.id)}, prompt: ${S(c.prompt)}, answer: ${S(c.answer)}, hint: ${S(c.hint)}, audio: ${S(c.audio)} }${comma}`);
   });
   lines.push("  ]");
   lines.push("};");

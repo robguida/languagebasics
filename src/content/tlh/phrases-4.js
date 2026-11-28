@@ -12,14 +12,14 @@ window.LB_LESSON = {
   rollup: false,
   recallPrompt: "Read the meaning, say the Klingon out loud, then reveal.",
   cards: [
-    { prompt: "Where is the bathroom?", answer: "nuqDaq 'oH puchpa''e'?", hint: "Nook dahk 'ohkh pooch pah' 'eh'", audio: "" },
-    { prompt: "Where is a good restaurant?", answer: "nuqDaq 'oH Qe' QaQ'e'?", hint: "Nook dahk 'ohkh kkheh' kkhahkkh 'eh'", audio: "" },
-    { prompt: "How much do you want for that?", answer: "Dochvetlh DIlmeH Huch 'ar DaneH?", hint: "Dohch vetl dil mekh khooch 'ahr dah nekh", audio: "" },
-    { prompt: "Water, please (lit. 'Give me water!')", answer: "bIQ HInob!", hint: "Bikkh khih nohb", audio: "" },
-    { prompt: "I can't eat that.", answer: "Dochvetlh vISoplaHbe'", hint: "Dohch vetl vih shohp lahkh beh'", audio: "" },
-    { prompt: "I can't drink that.", answer: "Dochvetlh vItlhutlhlaHbe'", hint: "Dohch vetl vih tlootl lahkh beh'", audio: "" },
-    { prompt: "Is this seat taken?", answer: "quSDaQ ba'lu''a'?", hint: "Koosh dahkkh bah' loo' 'ah'", audio: "" },
-    { prompt: "Pay now!", answer: "DaH yIDIl!", hint: "Dahkh yih dil", audio: "" }
+    { id: "phrases-4.001", prompt: "Where is the bathroom?", answer: "nuqDaq 'oH puchpa''e'?", hint: "Nook dahk 'ohkh pooch pah' 'eh'", audio: "" },
+    { id: "phrases-4.002", prompt: "Where is a good restaurant?", answer: "nuqDaq 'oH Qe' QaQ'e'?", hint: "Nook dahk 'ohkh kkheh' kkhahkkh 'eh'", audio: "" },
+    { id: "phrases-4.003", prompt: "How much do you want for that?", answer: "Dochvetlh DIlmeH Huch 'ar DaneH?", hint: "Dohch vetl dil mekh khooch 'ahr dah nekh", audio: "" },
+    { id: "phrases-4.004", prompt: "Water, please (lit. 'Give me water!')", answer: "bIQ HInob!", hint: "Bikkh khih nohb", audio: "" },
+    { id: "phrases-4.005", prompt: "I can't eat that.", answer: "Dochvetlh vISoplaHbe'", hint: "Dohch vetl vih shohp lahkh beh'", audio: "" },
+    { id: "phrases-4.006", prompt: "I can't drink that.", answer: "Dochvetlh vItlhutlhlaHbe'", hint: "Dohch vetl vih tlootl lahkh beh'", audio: "" },
+    { id: "phrases-4.007", prompt: "Is this seat taken?", answer: "quSDaQ ba'lu''a'?", hint: "Koosh dahkkh bah' loo' 'ah'", audio: "" },
+    { id: "phrases-4.008", prompt: "Pay now!", answer: "DaH yIDIl!", hint: "Dahkh yih dil", audio: "" }
   ]
 };
 (window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "tlh/phrases-4", title: "Klingon (tlhIngan Hol) Basics: Out & About", rollup: false });
