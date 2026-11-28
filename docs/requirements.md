@@ -1,6 +1,6 @@
 # LanguageBasics — requirements (plain English)
 
-Last updated: 2026-11-28 (LB-44). Update this file whenever a requirement changes.
+Last updated: 2026-11-28 (LB-56). Update this file whenever a requirement changes.
 This file describes what is true on the current branch. For code layout and commands, see `CLAUDE.md`.
 
 ## 1. What the app is
@@ -31,7 +31,7 @@ This file describes what is true on the current branch. For code layout and comm
 
 ## 3. Number prompts
 1. Every language shows numbers the same way: Western comma strings, such as "1,250,000".
-2. The prompt text is how saved progress finds a card. It is frozen once shipped. Never reword it.
+2. A number prompt is frozen once shipped. Never reword it. (Saved progress now finds a card by its card id, see 4a. The freeze stays for number prompts.)
 3. On a phone, a big number shrinks to fit the card on one line. It is never split in the middle.
 4. Bengali teaches lakh in the answer.
 5. Japanese answers use one script line and one reading line for each 万 group.
@@ -47,6 +47,15 @@ This file describes what is true on the current branch. For code layout and comm
 6. Each lesson shows "N of M known". The personal best shows on the results screen only.
 7. A calm streak is marked on the first manual reveal or rating of a day, never on page load.
 8. One switch turns score mode off. Saved progress stays and returns when it is turned back on.
+
+### 4a. Saved progress finds a card by its id (LB-56)
+1. If a card's wording is changed, your "I knew it" mark stays, as long as you have opened that lesson since this release went live. If you have not, your mark is still saved under the old wording, so rewording that card loses your mark for it.
+2. Each saved mark is kept twice: once under the card's id, and once under its prompt text. An older release of the app reads the prompt copy, so going back to it loses no marks.
+3. When both copies exist, the id copy is used.
+4. The first time you open a lesson, marks saved before this change are copied under their card ids. Nothing is changed or removed, and nothing is saved if there was nothing to copy. With score mode off, nothing is saved either.
+5. The combined alphabet deck keeps its own marks, apart from the decks its cards come from.
+6. The storage key and its version do not change.
+7. Rewording rule: a non-number prompt may be reworded once this release is live. One limit: a learner who has not opened that lesson since this release went live still has the mark saved under the old wording, so rewording that card loses their mark for it. Leave time after the release before rewording. Never reword a prompt to a text that another card in the same lesson ever had. Number prompts stay frozen (section 3). Until this release is live, Klingon Words and Phrases prompts stay frozen too.
 
 ## 5. Settings
 1. A settings menu opens from a hamburger button.
@@ -65,7 +74,7 @@ This file describes what is true on the current branch. For code layout and comm
 ## 7. Lesson data format
 1. Each language is one JSON file in `data/`. This is the only place lesson content is edited.
 2. A build step writes the files the browser loads. The build and the tests must both pass before a deploy.
-3. Every card has a stable id that never changes, even when the card is reworded or moved. A deleted card's id is retired and never reused.
+3. Every card has a stable id that never changes, even when the card is reworded or moved. A deleted card's id is retired and never reused. Since LB-56 the build writes the id first on every generated card line. A combined alphabet deck card carries the id of the card it comes from. Ids are opaque labels with no content, and the picker list (`languages.js`) holds none.
 4. A language needs no code change and no test change to be added. One new JSON file is enough.
 5. Lesson ids that have shipped cannot be removed, renamed or reordered.
 6. Language content is owned by the language review. Engineers apply it and do not change it.
@@ -131,6 +140,6 @@ This file describes what is true on the current branch. For code layout and comm
 1. Bengali stacked answer lines sit tight together. Left as is by the owner's choice.
 2. The timer slider shows 5 seconds on Lesson 6, which really runs 10 seconds. Left as is by the owner's choice.
 3. A very long answer can push the buttons down on a small phone. Left as is by the owner's choice.
-4. Progress is saved by prompt text, not by card id. Saving by card id is planned and must land before any Words or Phrases deck that could repeat a prompt.
+4. (Done by LB-56: progress is now saved by card id, see section 4a.)
 5. More made-up languages are planned (see section 7d). A second script is not needed yet.
 6. (Retired by LB-54: Klingon now has alphabet, words and phrases decks.)

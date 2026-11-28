@@ -11,7 +11,8 @@
  *   }
  *
  * Generic card schema (the test suite validates against this):
- *   id      : string         optional  -> stable card id (LB-56); invalid => null
+ *   id      : string         optional  -> stable card id (LB-56); invalid => null.
+ *                                        Saved progress finds a card by it.
  *   prompt  : string|number  required  -> the prompt shown first
  *   answer  : string         required  -> the answer word(s); " | " => line break
  *   hint    : string         optional  -> pronunciation (may be "")
@@ -346,6 +347,22 @@
     emit("practice");
   }
 
+  /* LB-56: on lesson load (testing on, deck not empty), copy the learner's
+   * old prompt-keyed marks to their card ids once (LBProgress.carryOver). It
+   * makes no new mark and writes only when it copied something. Guarded; a
+   * failure never stops the page. */
+  function carryOverMarks(lessonId, deck) {
+    if (!testingOn() || !lessonId || !deck || !deck.length) return;
+    try {
+      if (typeof window !== "undefined" && window.LBProgress &&
+          typeof window.LBProgress.carryOver === "function") {
+        window.LBProgress.carryOver(lessonId, deck);
+      }
+    } catch (err) {
+      console.warn("[engine] progress carry-over failed; continuing", err);
+    }
+  }
+
   /* ===================================================================== *
    * STUDY MODE — plain random flashcards. Records nothing.                 *
    * ===================================================================== */
@@ -354,6 +371,7 @@
     var lessonId = (lesson && lesson.id) ? String(lesson.id) : "";
 
     var deck = buildDeck(lesson);
+    carryOverMarks(lessonId, deck);
 
     var numberEl = byId("number");
     var wordEl = byId("word");
@@ -547,7 +565,8 @@
     try {
       if (typeof window !== "undefined" && window.LBProgress &&
           typeof window.LBProgress.record === "function" && lessonId && card) {
-        window.LBProgress.record(lessonId, card.prompt, evt.gotIt);
+        // LB-56: the whole card, so the rating is kept by card id and prompt.
+        window.LBProgress.record(lessonId, card, evt.gotIt);
       }
     } catch (err) {
       console.warn("[engine] progress record failed; continuing", err);
@@ -656,12 +675,12 @@
     var lockUntil = 0;
     var resultOpen = false;
     var resultOpenedAt = 0;
-    var lastMissed = [];
+    var lastMissed = []; // LB-56: card keys (LBGame.cardKey), not prompts
 
     function knownMapNow() {
       try {
         if (window.LBProgress && typeof window.LBProgress.knownMap === "function") {
-          return window.LBProgress.knownMap(lessonId);
+          return window.LBProgress.knownMap(lessonId, deck);
         }
       } catch (err) {
         console.warn("[engine] known map read failed; treating all as not known", err);
