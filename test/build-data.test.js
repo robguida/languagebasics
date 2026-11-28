@@ -8,7 +8,8 @@
  *    the place in it.
  * 3. Loops continue on error: 2 bad files + 1 good file give failed 2,
  *    succeeded 1, and nothing is written.
- * 4. Card ids are unique, valid, not retired, and never written to src/.
+ * 4. Card ids are unique, valid and not retired, and every generated card line
+ *    carries its card id (LB-56); a cardRefs deck card carries its source id.
  * 5. cardRefs resolve to the real cards.
  * 6. write()/check(): unchanged files are left alone, CRLF and BOM compare
  *    equal, a failed temp write changes nothing, a file without the banner at
@@ -166,7 +167,7 @@ test("template: lesson file layout and key order", () => {
     "  rollup: false,",
     '  recallPrompt: "Say it.",',
     "  cards: [",
-    '    { prompt: "Hi", answer: "a | b", hint: "Hy", audio: "" }',
+    '    { id: "words-1.001", prompt: "Hi", answer: "a | b", hint: "Hy", audio: "" }',
     "  ]",
     "};",
     '(window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "xx/words-1", title: "Words \\"1\\"", rollup: false });',
@@ -178,8 +179,8 @@ test("template: lesson file layout and key order", () => {
   assert.deepEqual(Object.keys(one.lesson), ["id", "title", "revealMs", "cards"]);
   assert.deepEqual(one.index, [{ id: "xx/lesson-1", title: "One" }]);
   assert.deepEqual(one.lesson.cards, [
-    { prompt: 0, answer: "zero", hint: "Zee", audio: "" },
-    { prompt: "1", answer: "one", hint: "Wun", audio: "" },
+    { id: "lesson-1.001", prompt: 0, answer: "zero", hint: "Zee", audio: "" },
+    { id: "lesson-1.002", prompt: "1", answer: "one", hint: "Wun", audio: "" },
   ]);
 
   // revealMs left out of the JSON is left out of the file.
@@ -416,16 +417,53 @@ test("data: card ids are unique, valid and not retired", () => {
   }
 });
 
-test("data: card ids are never written to src (cards keep prompt, answer, hint, audio)", () => {
-  const files = build.generate(DATA_DIR).files;
-  for (const [rel, text] of Object.entries(files)) {
-    if (rel.endsWith("languages.js")) continue;
-    const { lesson } = runLesson(text);
-    for (const c of lesson.cards) {
-      assert.deepEqual(Object.keys(c), ["prompt", "answer", "hint", "audio"], `${rel}: card keys`);
+/* LB-56: the rule is reversed. Every generated card line carries its card id
+ * (first), a cardRefs deck card carries its SOURCE card's id, and ids are
+ * unique inside every generated lesson. Checked on the real data and on the
+ * real data plus the made-up test language (qaa). */
+const FIXTURE_DATA_DIR = path.resolve(__dirname, "fixtures", "data-extra");
+
+for (const [tag, dirs] of [["", [DATA_DIR]], ["[+made-up language] ", [DATA_DIR, FIXTURE_DATA_DIR]]]) {
+  test(`${tag}data: every generated card carries its card id; cardRefs decks carry the source id`, () => {
+    const sources = dirs.flatMap((d) => build.readSources(d));
+    const gen = build.generateFromSources(sources);
+    assert.deepEqual(gen.errors, []);
+    let lessons = 0, cards = 0, refCards = 0;
+    for (const s of sources) {
+      const doc = JSON.parse(build.normalize(s.text));
+      const code = doc.language.code;
+      for (const g of doc.groups) {
+        for (const l of g.lessons) {
+          const rel = `${l.parked ? "parked/content" : "src/content"}/${code}/${l.slug}.js`;
+          const text = gen.files[rel];
+          assert.ok(text, `${rel} must be generated`);
+          const { lesson } = runLesson(text);
+          const want = l.cardRefs ? l.cardRefs : l.cards.map((c) => c.id);
+          const got = lesson.cards.map((c) => c.id);
+          assert.deepEqual(got, want, `${rel}: card ids, in order`);
+          assert.equal(new Set(got).size, got.length, `${rel}: ids are unique in the lesson`);
+          for (const c of lesson.cards) {
+            assert.deepEqual(Object.keys(c), ["id", "prompt", "answer", "hint", "audio"], `${rel}: card keys`);
+            assert.match(c.id, CARD_ID_RE, `${rel}: card id ${c.id}`);
+          }
+          // every card line starts with its id
+          const lines = text.split("\n").filter((x) => x.startsWith("    { "));
+          assert.equal(lines.length, lesson.cards.length, `${rel}: one line per card`);
+          lines.forEach((line, i) => assert.ok(line.startsWith(`    { id: ${JSON.stringify(want[i])}, prompt: `), `${rel}: line ${i} starts with its id`));
+          lessons++; cards += got.length; if (l.cardRefs) refCards += got.length;
+        }
+      }
     }
-    assert.ok(!/\.[0-9]{3}"/.test(text), `${rel} must not contain a card id`);
-  }
+    assert.ok(lessons > 0 && cards > 0, "lessons and cards are expected");
+    assert.ok(refCards > 0, "at least one cardRefs deck card is expected (the combined alphabets)");
+  });
+}
+
+test("data: languages.js holds no card ids and no card lines", () => {
+  const text = build.generate(DATA_DIR).files["src/content/languages.js"];
+  assert.ok(text, "languages.js is generated");
+  assert.ok(!/"[a-z0-9]+(-[a-z0-9]+)*\.[0-9]{3,}"/.test(text), "languages.js must not contain a card id");
+  assert.ok(!/prompt:/.test(text), "languages.js holds no cards");
 });
 
 test("data: every cardRefs deck resolves to its source cards", () => {
@@ -444,7 +482,7 @@ test("data: every cardRefs deck resolves to its source cards", () => {
         l.cardRefs.forEach((ref, i) => {
           const c = byId.get(ref);
           assert.ok(c, `${doc.language.code}/${l.slug}: ref ${ref} must exist`);
-          assert.deepEqual(lesson.cards[i], { prompt: c.prompt, answer: c.answer, hint: c.hint, audio: c.audio || "" });
+          assert.deepEqual(lesson.cards[i], { id: c.id, prompt: c.prompt, answer: c.answer, hint: c.hint, audio: c.audio || "" });
         });
       }
     }
@@ -686,21 +724,28 @@ test("main: --check reports an error reading the files instead of crashing", () 
 
 /* ------------------------------- 7. hostile text survives the build exactly */
 
-const FIXTURE_DIR = path.join(__dirname, "fixtures", "data-extra");
+const FIXTURE_DIR = FIXTURE_DATA_DIR;
 const LS = String.fromCharCode(0x2028);
 const PS = String.fromCharCode(0x2029);
 
 test("escaping: <, U+2028 and U+2029 inside strings are written as escapes", () => {
   const text = build.renderLesson("xx", {
     slug: "a", title: "</script>" + LS + PS, rollup: true,
-    cards: [{ prompt: "<b>", answer: "a" + LS + "b", hint: "c" + PS, audio: "" }],
+    cards: [{ id: "a.001", prompt: "<b>", answer: "a" + LS + "b", hint: "c" + PS, audio: "" }],
   });
   assert.ok(!text.includes("<"), "no raw < in the file");
   assert.ok(!text.includes(LS) && !text.includes(PS), "no raw U+2028 / U+2029 in the file");
   assert.ok(text.includes('title: "\\u003c/script>\\u2028\\u2029"'), text);
   const back = runLesson(text);
   assert.equal(back.lesson.title, "</script>" + LS + PS);
-  assert.deepEqual(back.lesson.cards, [{ prompt: "<b>", answer: "a" + LS + "b", hint: "c" + PS, audio: "" }]);
+  assert.deepEqual(back.lesson.cards, [{ id: "a.001", prompt: "<b>", answer: "a" + LS + "b", hint: "c" + PS, audio: "" }]);
+});
+
+test("writer: renderLesson refuses a card with no valid card id (a second check after validation, LB-56)", () => {
+  for (const bad of [undefined, null, "", 7, "__proto__", "Lesson-1.001", "lesson-1.01", "lesson 1.001"]) {
+    const lesson = { slug: "a", title: "A", rollup: true, cards: [{ id: bad, prompt: "p", answer: "a", hint: "h", audio: "" }] };
+    assert.throws(() => build.renderLesson("xx", lesson), /no valid card id/, JSON.stringify(bad));
+  }
 });
 
 test("hostile-text fixture: every string round-trips exactly, and no file holds a raw <, U+2028 or U+2029", () => {
@@ -739,7 +784,7 @@ test("hostile-text fixture: every string round-trips exactly, and no file holds 
         assert.equal(lesson.recallPrompt, l.recallPrompt);
         assert.equal(index[0].title, l.title);
         const want = (l.cards || l.cardRefs.map((id) => byId.get(id)))
-          .map((c) => ({ prompt: c.prompt, answer: c.answer, hint: c.hint, audio: c.audio || "" }));
+          .map((c) => ({ id: c.id, prompt: c.prompt, answer: c.answer, hint: c.hint, audio: c.audio || "" }));
         assert.deepEqual(lesson.cards, want, `${doc.language.code}/${l.slug}: cards round-trip exactly`);
         checked++;
       }

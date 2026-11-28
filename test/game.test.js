@@ -184,18 +184,19 @@ test("LB-36 testSize: min(10, card count); 0 for an empty or bad deck", () => {
 test("LB-36 buildTestPool: cards NOT known come first, then known ones", () => {
   const G = loadGame();
   const d = deck(12);
-  const known = { "1": true, "2": true, "3": true, "4": true, "5": true, "6": true, "7": true, "8": true };
+  // LB-56: the known map is keyed by card key ("p:<prompt>" for id-less cards).
+  const known = { "p:1": true, "p:2": true, "p:3": true, "p:4": true, "p:5": true, "p:6": true, "p:7": true, "p:8": true };
   const pool = G.buildTestPool(d, known, Math.random);
   assert.equal(pool.length, 10, "cut to 10");
   const firstFour = pool.slice(0, 4).map((c) => String(c.prompt)).sort();
   assert.equal(firstFour.join(","), ["10", "11", "12", "9"].sort().join(","), "all 4 unknown cards lead");
-  for (const c of pool.slice(4)) assert.ok(known[String(c.prompt)], "the rest are known cards");
+  for (const c of pool.slice(4)) assert.ok(known["p:" + c.prompt], "the rest are known cards");
   assert.equal(new Set(pool.map((c) => c.prompt)).size, 10, "no card twice");
 });
 
 test("LB-36 buildTestPool: more unknown than 10 -> only unknown cards", () => {
   const G = loadGame();
-  const pool = G.buildTestPool(deck(20), { "1": true, "2": true }, Math.random);
+  const pool = G.buildTestPool(deck(20), { "p:1": true, "p:2": true }, Math.random);
   assert.equal(pool.length, 10);
   assert.ok(pool.every((c) => c.prompt !== 1 && c.prompt !== 2), "known cards are not reached");
 });
@@ -223,9 +224,10 @@ test("LB-36 buildTestPool: a known map with prototype names does not mark cards 
   assert.equal(pool.length, 2, "both cards in the pool");
 });
 
-test("LB-36 buildRetryPool: only the missed cards, each once; unknown prompts skipped", () => {
+test("LB-36 buildRetryPool: only the missed cards, each once; unknown keys skipped", () => {
   const G = loadGame();
-  const pool = G.buildRetryPool(deck(10), ["3", 7, "7", "99", null, ""], Math.random);
+  // LB-56: missed cards are named by card key (reviewList), not by bare prompt.
+  const pool = G.buildRetryPool(deck(10), ["p:3", "p:7", "p:7", "p:99", null, "", 7, "3"], Math.random);
   assert.equal(pool.map((c) => c.prompt).sort().join(","), "3,7");
   assert.equal(G.buildRetryPool(deck(10), []).length, 0, "nothing missed -> empty");
   assert.equal(G.buildRetryPool(deck(10), null).length, 0);
@@ -254,7 +256,7 @@ test("LB-36 summarize: total, known count, missed cards and prompts in order", (
   const s = G.summarize(events);
   assert.equal(s.total, 6);
   assert.equal(s.gotIt, 2);
-  assert.equal(Array.from(s.review).join(","), "2,3");
+  assert.equal(Array.from(s.review).join(","), "p:2,p:3", "LB-56: review holds card keys");
   assert.equal(s.missed.map((x) => x.prompt).join(","), "2,3");
   const empty = G.summarize("nope");
   assert.equal(empty.total, 0);

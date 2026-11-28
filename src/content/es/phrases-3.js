@@ -7,12 +7,12 @@ window.LB_LESSON = {
   rollup: false,
   recallPrompt: "Read the meaning, say the Spanish out loud, then reveal.",
   cards: [
-    { prompt: "Please", answer: "Por favor", hint: "Por fah vor", audio: "" },
-    { prompt: "Thank you", answer: "Gracias", hint: "Grah see ahs", audio: "" },
-    { prompt: "You're welcome", answer: "De nada", hint: "Deh nah dah", audio: "" },
-    { prompt: "Excuse me", answer: "Disculpe", hint: "Dees kool peh", audio: "" },
-    { prompt: "I am sorry", answer: "Lo siento", hint: "Loh see en toh", audio: "" },
-    { prompt: "I don't understand", answer: "No entiendo", hint: "Noh en tee en doh", audio: "" }
+    { id: "phrases-3.001", prompt: "Please", answer: "Por favor", hint: "Por fah vor", audio: "" },
+    { id: "phrases-3.002", prompt: "Thank you", answer: "Gracias", hint: "Grah see ahs", audio: "" },
+    { id: "phrases-3.003", prompt: "You're welcome", answer: "De nada", hint: "Deh nah dah", audio: "" },
+    { id: "phrases-3.004", prompt: "Excuse me", answer: "Disculpe", hint: "Dees kool peh", audio: "" },
+    { id: "phrases-3.005", prompt: "I am sorry", answer: "Lo siento", hint: "Loh see en toh", audio: "" },
+    { id: "phrases-3.006", prompt: "I don't understand", answer: "No entiendo", hint: "Noh en tee en doh", audio: "" }
   ]
 };
 (window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "es/phrases-3", title: "Spanish Basics: Courtesy Basics", rollup: false });

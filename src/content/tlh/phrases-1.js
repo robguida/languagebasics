@@ -12,9 +12,9 @@ window.LB_LESSON = {
   rollup: false,
   recallPrompt: "Read the meaning, say the Klingon out loud, then reveal.",
   cards: [
-    { prompt: "Hello (lit. 'What do you want?')", answer: "nuqneH", hint: "Nook nekh", audio: "" },
-    { prompt: "Come here!", answer: "HIghoS!", hint: "Khih ghohsh", audio: "" },
-    { prompt: "What's going on?", answer: "chay'?", hint: "Chai'", audio: "" }
+    { id: "phrases-1.001", prompt: "Hello (lit. 'What do you want?')", answer: "nuqneH", hint: "Nook nekh", audio: "" },
+    { id: "phrases-1.002", prompt: "Come here!", answer: "HIghoS!", hint: "Khih ghohsh", audio: "" },
+    { id: "phrases-1.003", prompt: "What's going on?", answer: "chay'?", hint: "Chai'", audio: "" }
   ]
 };
 (window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "tlh/phrases-1", title: "Klingon (tlhIngan Hol) Basics: Hello", rollup: false });

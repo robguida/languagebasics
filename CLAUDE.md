@@ -19,7 +19,7 @@ LanguageBasics is a hobby **language flashcard web app**. RandBMedia-owned (Rob'
   5. Lesson 5 — Big Number Roots (LB-45): 56 cards in `sq`, `es` and `ja`; 64 in `bn` (adds 200,000–900,000, because Bengali counts in lakh). `revealMs` 5000.
   6. Lesson 6 — Number Builder (LB-45): 20 compound cards in every language (e.g. 101, 1,500, 44,444, 2,500,000), in value order. `revealMs` 10000.
 - **Nothing is parked now.** Lessons 5 and 6 were parked in LB-34 and came back live in LB-45. Parking still works the same way (see "Parked lessons").
-- **Number prompts:** every language uses one prompt format, Western comma strings such as `"1,250,000"`. The prompt text is the saved-progress key, so it is frozen once shipped. Bengali teaches lakh in the answer. Japanese answers use one script line and one reading line per 万 group. Answers have at most 4 lines.
+- **Number prompts:** every language uses one prompt format, Western comma strings such as `"1,250,000"`. A shipped number prompt is frozen: never reword it (see "Progress by card id (LB-56)" under Score mode). Bengali teaches lakh in the answer. Japanese answers use one script line and one reading line per 万 group. Answers have at most 4 lines.
 - A flashcard shows a prompt, you say it out loud, a timer runs, then the answer + pronunciation reveal.
 
 ---
@@ -74,6 +74,10 @@ test/                     # node --test suite (NOT served)
                           # test-mode, score-integration, etc.
   helpers/load-lesson.js  # vm sandbox loader (src/content or parked/content)
   helpers/load-data.js    # LB-42: reads data/*.json with the build's own parser
+  lb56-card-ids.test.js   # LB-56: every generated card carries its id; the engine's id pattern matches the build's
+  lb56-progress-by-id.test.js  # LB-56: progress by card id, the one-time copy, going back a release; the game and progress id patterns match the build's
+  fixtures/progress-lb36.js.txt  # LB-56: a frozen copy of the older progress code, used to test going back a release.
+                          #   It must stay .txt: every .js file under test/ runs as a test
   fixtures/shipped-lesson-ids.json  # lesson ids that have shipped (see "Adding a language")
   fixtures/card-id-high-marks.json  # each lesson's highest card id, locked (see "Card counts")
   fixtures/data-extra/    # made-up test language (qaa, all sections); proves a new language needs no test edits
@@ -93,6 +97,13 @@ package.json              # name, test / build:data / check:data scripts — no 
   5. Each lesson shows **"N of M known"** near the picker (a card is known when its last rating was "I knew it"). The **personal best** shows on the results screen only.
   6. A **calm streak** is marked on the first manual reveal or rating of a day, never on page load.
 - **Storage:** browser `localStorage` only. Data lives in three keys: `languagebasics.prefs`, `languagebasics.progress`, `languagebasics.streak`. At start-up the store also writes and then removes one test key, `languagebasics.__probe__`, to check that storage works; it holds no data. ⛔ Never read, write or delete any `lb.*` key — bengusa.pro shares browser storage across its apps.
+- **Progress by card id (LB-56):** each lesson's saved progress keeps two maps: `ids` (by card id) and `cards` (by prompt text), plus `best`.
+  1. **Every rating is saved in both maps** (same mark, same time). Going back to an older release therefore keeps every mark. A card with no valid id is saved by prompt only.
+  2. **When both exist, the id record wins.** Times are not compared.
+  3. **One-time copy:** when a lesson opens (only when testing is on, and the deck is not empty), old prompt-keyed marks are copied into `ids`. It copies only what is missing, never overwrites, and writes only if it copied something. With empty storage, or testing off, nothing is written.
+  4. **The storage key and its version do not change. Never bump the version** (an older release would read the progress as empty and wipe it). No new top-level key either.
+  5. Marks stay per lesson. The combined alphabet deck keeps its own marks, apart from the decks its cards come from.
+  6. **Rewording rule:** once the card-id progress release (LB-56) is live, a card's prompt may be reworded, and learners who have opened that lesson since then keep their marks. One limit: a learner who has not opened that lesson since this release went live still has the mark saved under the old wording, so rewording that card loses their mark for it. Leave time after the release before rewording. Two more limits stay: never reword a prompt to a text that another card in the same lesson ever had (that would swap marks), and shipped number prompts stay frozen. Until the card-id progress release is live, Klingon Words and Phrases prompts stay frozen, as do all other shipped prompts.
 - **Retired in LB-36:** `mastery.js`, `leitner.js`, the quiz-count setting, speed levels, the overall rollup and the Test mode switch.
 - **To turn testing off:** change `testing: true` to `testing: false` in `src/features.js`. The testing markup (tagged `data-feature="testing"`) is then removed from the page, and nothing is recorded. Saved progress stays and comes back when it is turned on again.
 
@@ -119,7 +130,7 @@ package.json              # name, test / build:data / check:data scripts — no 
 - **Cards with a one-line `note`** (10,000 and 100,000) keep it in the data only. It is never written to a generated file or shown.
 - **To switch Klingon off:** remove `data/tlh.json`, run `npm run build:data`, then `npm test`. The build deletes the generated Klingon files and the manifest row (the empty `src/content/tlh/` folder may stay). The same-sections rule only checks files that exist, so removing the whole file is fine; the release tool's outside check only checks languages in the release. `test/klingon.test.js` skips itself with a stated reason, and the data-keyed checks in `test/ip-format.test.js` and `test/lb44-notice.test.js` follow the data. Once Klingon has shipped, also taking its lines out of `test/fixtures/shipped-lesson-ids.json` and `card-id-high-marks.json` needs the owner's go. That is the one exception to "never lower or remove a line".
 - **Pinned counts:** `test/klingon.test.js` pins the lesson list (in picker order) and every card count on purpose (Numbers 11, 9, 8, 80, 45, 20; Alphabet 5, 17, 4, 26; Words 6, 7, 10, 15, 10; Phrases 3, 4, 8, 8, 6), as an acceptance check. It is the one exception to "changing a lesson's cards needs no test edit".
-- **Release:** once Klingon ships, add its lesson ids to `test/fixtures/shipped-lesson-ids.json` and its highest card ids to `test/fixtures/card-id-high-marks.json`.
+- **Release:** all 20 Klingon lessons are in `test/fixtures/shipped-lesson-ids.json`; 19 are in `test/fixtures/card-id-high-marks.json`, because `alphabet-all` is built from references and has no cards of its own. When a new Klingon lesson ships, add its lesson id to `test/fixtures/shipped-lesson-ids.json` and its highest card id to `test/fixtures/card-id-high-marks.json`.
 
 ### Parked lessons (LB-34)
 
@@ -179,7 +190,7 @@ package.json              # name, test / build:data / check:data scripts — no 
 - **`formatVersion` is 2 (LB-43).** A version 1 file is refused, and the error says how to move it up. Every language file has an `ip` block (see "The `ip` block" below).
 - Every language has the same sections (see "Same sections in every language"). A language may not drop a group. Each language keeps its own deck sizes and topic labels.
 - Each lesson has exactly one of `cards` or `cardRefs`. The combined alphabet decks (`alphabet-all`) use `cardRefs`: a list of card ids from the other alphabet decks, so their cards are never copied.
-- **Card `id`** (JSON only, never written to `src/`): `<slug>.<NNN>`, NNN = the card's place when the data was converted, padded to 3 digits. It is never taken from the card text and is frozen: rewording or moving a card keeps its id. A new card gets the highest NNN used for that slug (counting retired ids) + 1. A deleted card's id goes into `retiredCardIds` and is never reused.
+- **Card `id`** (LB-56: the build writes it as the first field of every generated card line; a `cardRefs` deck card carries its source card's id; `languages.js` holds no ids): `<slug>.<NNN>`, NNN = the card's place when the data was converted, padded to 3 digits. It is never taken from the card text and is frozen: rewording or moving a card keeps its id. A new card gets the highest NNN used for that slug (counting retired ids) + 1. A deleted card's id goes into `retiredCardIds` and is never reused. Ids are opaque labels (the slug plus a number) and carry no content.
 - `notes` hold the comments that used to sit in the `.js` files. They are never written to `src/`.
 - After editing, run `npm run build:data`. If any data file has an error, the build lists every error with its file and place and writes nothing.
 
@@ -192,7 +203,7 @@ window.LB_LESSON = {
   revealMs: 5000,                    // optional; engine default 5000 (lesson 6 = 10000)
   // recallPrompt: "...",            // reserved: accepted, never read or shown today
   cards: [
-    { prompt: 0, answer: "zero", hint: "Zeh rō", audio: "" },
+    { id: "lesson-1.001", prompt: 0, answer: "zero", hint: "Zeh rō", audio: "" },
     // ...
   ]
 };
@@ -207,7 +218,7 @@ window.LB_LESSON = {
 | `answer` | string         | yes      | the target-language word(s); `" \| "` splits into stacked lines |
 | `hint`   | string         | optional* | pronunciation (plain-English syllables) |
 | `audio`  | string         | optional  | reserved future slot; currently `""`. May be left out of the JSON (written as `""`) |
-| `id`     | string         | yes (JSON only) | stable card id; never written to the `.js` files |
+| `id`     | string         | yes | stable card id; the build writes it first on every generated card line (LB-56). Saved progress finds the card by it |
 | `recallPrompt` | string   | optional  | reserved: the engine accepts it but never shows it today |
 | `note`   | string         | optional (JSON only) | one note for the card, 1–280 characters, passes the notice text guard (Private Use allowed). Data only: never written to `src/`, never shown to learners (LB-43) |
 

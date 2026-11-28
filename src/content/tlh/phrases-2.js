@@ -12,10 +12,10 @@ window.LB_LESSON = {
   rollup: false,
   recallPrompt: "Read the meaning, say the Klingon out loud, then reveal.",
   cards: [
-    { prompt: "Goodbye (lit. 'Success!')", answer: "Qapla'!", hint: "Kkhahp lah'", audio: "" },
-    { prompt: "Let's go! / Come on!", answer: "Ha'!", hint: "Khah'", audio: "" },
-    { prompt: "You will be remembered with honor (a warrior's farewell)", answer: "batlh Daqawlu'taH", hint: "Bahtl dah kow loo' tahkh", audio: "" },
-    { prompt: "Go away!", answer: "naDev vo' yIghoS!", hint: "Nah dev voh' yih ghohsh", audio: "" }
+    { id: "phrases-2.001", prompt: "Goodbye (lit. 'Success!')", answer: "Qapla'!", hint: "Kkhahp lah'", audio: "" },
+    { id: "phrases-2.002", prompt: "Let's go! / Come on!", answer: "Ha'!", hint: "Khah'", audio: "" },
+    { id: "phrases-2.003", prompt: "You will be remembered with honor (a warrior's farewell)", answer: "batlh Daqawlu'taH", hint: "Bahtl dah kow loo' tahkh", audio: "" },
+    { id: "phrases-2.004", prompt: "Go away!", answer: "naDev vo' yIghoS!", hint: "Nah dev voh' yih ghohsh", audio: "" }
   ]
 };
 (window.LB_LESSONS = window.LB_LESSONS || []).push({ id: "tlh/phrases-2", title: "Klingon (tlhIngan Hol) Basics: Goodbye & Parting", rollup: false });
