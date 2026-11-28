@@ -19,6 +19,10 @@
  * 7. LB-42: "<", U+2028 and U+2029 are written as escapes, and the hostile text
  *    in the made-up language fixture (test/fixtures/data-extra/) round-trips
  *    exactly.
+ * 8. LB-54: the same-sections rule. Every language needs lessons 1-6, an
+ *    alphabet deck, words 1-5 and phrases 1-5. The numbers-only qab fixture
+ *    (test/fixtures/data-refused/) is refused with each missing section named,
+ *    alongside the other files' errors, and nothing is written.
  * Built-ins only.
  */
 "use strict";
@@ -89,8 +93,25 @@ function src(name, doc) {
   return { name, text: typeof doc === "string" ? doc : JSON.stringify(doc, null, 2) };
 }
 
+/* The small fixture above has only some sections, so the tests of other format
+ * rules skip the same-sections rule (LB-54). The rule has its own tests (section 8). */
+const LOOSE = { requireSections: false };
+
 function genOne(doc, name) {
-  return build.generateFromSources([src(name || "xx.json", doc)]);
+  return build.generateFromSources([src(name || "xx.json", doc)], LOOSE);
+}
+
+/** The small fixture plus one parked filler lesson for every section it lacks, so it
+ * passes the same-sections rule (used where the real build runs: main()). */
+function fullFixture(code, order) {
+  const d = fixture(code, order);
+  const have = new Set(d.groups.flatMap((g) => g.lessons.map((l) => l.slug)));
+  const need = build.SECTION_SLUGS.filter((s) => !have.has(s)).concat(build.SECTION_PREFIX + "1");
+  d.groups.push({ label: "Filler", lessons: need.map((slug) => ({
+    slug, parked: true, label: slug, title: slug, rollup: true,
+    cards: [{ id: slug + ".001", prompt: 1, answer: "a", hint: "h" }],
+  })) });
+  return d;
 }
 
 /** Load a generated lesson file's text the way the browser would. */
@@ -192,7 +213,7 @@ test("template: parked lessons go to parked/ and stay out of languages.js", () =
 });
 
 test("languages follow their order field, not the file name", () => {
-  const r = build.generateFromSources([src("aa.json", fixture("aa", 2)), src("zz.json", fixture("zz", 1))]);
+  const r = build.generateFromSources([src("aa.json", fixture("aa", 2)), src("zz.json", fixture("zz", 1))], LOOSE);
   assert.deepEqual(r.errors, []);
   const w = {};
   const sandbox = { window: w };
@@ -278,7 +299,7 @@ test("validator: the good fixture passes", () => {
 });
 
 test("validator: invalid JSON fails with the file name, without stopping the rest", () => {
-  const r = build.generateFromSources([{ name: "aa.json", text: "{ not json" }, src("bb.json", fixture("bb", 1))]);
+  const r = build.generateFromSources([{ name: "aa.json", text: "{ not json" }, src("bb.json", fixture("bb", 1))], LOOSE);
   assert.equal(r.failed, 1);
   assert.equal(r.succeeded, 1, "the good file after the bad one is still read");
   assert.match(r.errors[0], /^data\/aa\.json: not valid JSON/);
@@ -286,7 +307,7 @@ test("validator: invalid JSON fails with the file name, without stopping the res
 });
 
 test("validator: a file name that is not a language code fails, without stopping the rest", () => {
-  const r = build.generateFromSources([src("Bad Name.json", fixture("xx", 1)), src("bb.json", fixture("bb", 1))]);
+  const r = build.generateFromSources([src("Bad Name.json", fixture("xx", 1)), src("bb.json", fixture("bb", 1))], LOOSE);
   assert.equal(r.failed, 1);
   assert.equal(r.succeeded, 1, "the good file after the bad one is still read");
   assert.match(r.errors[0], /^data\/Bad Name\.json: the file name/);
@@ -294,7 +315,7 @@ test("validator: a file name that is not a language code fails, without stopping
 });
 
 test("validator: an unreadable file fails without stopping the rest", () => {
-  const r = build.generateFromSources([{ name: "aa.json", readError: "EACCES" }, src("bb.json", fixture("bb", 1))]);
+  const r = build.generateFromSources([{ name: "aa.json", readError: "EACCES" }, src("bb.json", fixture("bb", 1))], LOOSE);
   assert.equal(r.failed, 1);
   assert.equal(r.succeeded, 1);
   assert.match(r.errors[0], /^data\/aa\.json: cannot read file/);
@@ -302,12 +323,12 @@ test("validator: an unreadable file fails without stopping the rest", () => {
 
 test("validator: a BOM or CRLF in a data file is accepted", () => {
   const text = "\uFEFF" + JSON.stringify(fixture("xx", 1), null, 2).replace(/\n/g, "\r\n");
-  const r = build.generateFromSources([{ name: "xx.json", text }]);
+  const r = build.generateFromSources([{ name: "xx.json", text }], LOOSE);
   assert.deepEqual(r.errors, []);
 });
 
 test("validator: two files with the same order both fail", () => {
-  const r = build.generateFromSources([src("aa.json", fixture("aa", 1)), src("bb.json", fixture("bb", 1)), src("cc.json", fixture("cc", 2))]);
+  const r = build.generateFromSources([src("aa.json", fixture("aa", 1)), src("bb.json", fixture("bb", 1)), src("cc.json", fixture("cc", 2))], LOOSE);
   assert.equal(r.failed, 2);
   assert.equal(r.succeeded, 1);
   assert.ok(r.errors.some((e) => e.startsWith("data/aa.json language.order")));
@@ -338,7 +359,7 @@ test("2 bad files + 1 good: failed 2, succeeded 1, write() never called, exit 1"
   bad1.language.code = "zz";
   const bad2 = fixture("bb", 2);
   cardAt(bad2, 0).hint = 7;
-  const good = fixture("cc", 3);
+  const good = fullFixture("cc", 3);
   const logs = [];
   let writes = 0;
   let checks = 0;
@@ -364,7 +385,7 @@ test("2 bad files + 1 good: failed 2, succeeded 1, write() never called, exit 1"
 });
 
 test("main: --check returns 1 on differences and 0 when clean; unknown option returns 2", () => {
-  const quiet = { log() {}, error() {}, readSources: () => [src("xx.json", fixture("xx", 1))] };
+  const quiet = { log() {}, error() {}, readSources: () => [src("xx.json", fullFixture("xx", 1))] };
   assert.equal(build.main(["--check"], Object.assign({ check: () => ({ differs: ["a"], missing: [], stale: [] }) }, quiet)), 1);
   assert.equal(build.main(["--check"], Object.assign({ check: () => ({ differs: [], missing: [], stale: [] }) }, quiet)), 0);
   assert.equal(build.main(["--nope"], quiet), 2);
@@ -610,7 +631,7 @@ test("write: a stale file is deleted only if it carries the GENERATED banner", (
 
 test("main: a stale hand-written file makes build:data exit 1 after writing", () => {
   const code = build.main([], {
-    readSources: () => [src("xx.json", fixture("xx", 1))],
+    readSources: () => [src("xx.json", fullFixture("xx", 1))],
     write: () => ({ written: ["x"], unchanged: [], deleted: [], keptStale: ["src/content/xx/hand.js"] }),
     log() {},
     error() {},
@@ -621,7 +642,7 @@ test("main: a stale hand-written file makes build:data exit 1 after writing", ()
 test("main: a failed rename or stale delete makes build:data exit 1 and say how many were replaced", () => {
   const errors = [];
   const code = build.main([], {
-    readSources: () => [src("xx.json", fixture("xx", 1))],
+    readSources: () => [src("xx.json", fullFixture("xx", 1))],
     write: () => ({
       written: ["a"], failed: ["b"], unchanged: [], deleted: [], keptStale: [],
       errors: ["could not replace b (EBUSY); it was left as it was"],
@@ -637,7 +658,7 @@ test("main: a failed rename or stale delete makes build:data exit 1 and say how 
 test("main: a failed stale delete alone exits 1 without a \"Replaced N of M\" line", () => {
   const errors = [];
   const code = build.main([], {
-    readSources: () => [src("xx.json", fixture("xx", 1))],
+    readSources: () => [src("xx.json", fullFixture("xx", 1))],
     write: () => ({
       written: ["a"], failed: [], unchanged: [], deleted: [], keptStale: [],
       errors: ["could not delete the stale file c (EPERM)"],
@@ -654,7 +675,7 @@ test("main: a failed stale delete alone exits 1 without a \"Replaced N of M\" li
 test("main: --check reports an error reading the files instead of crashing", () => {
   const errors = [];
   const code = build.main(["--check"], {
-    readSources: () => [src("xx.json", fixture("xx", 1))],
+    readSources: () => [src("xx.json", fullFixture("xx", 1))],
     check: () => { throw new Error("EACCES: permission denied"); },
     log() {},
     error: (s) => errors.push(s),
@@ -683,8 +704,8 @@ test("escaping: <, U+2028 and U+2029 inside strings are written as escapes", () 
 });
 
 test("hostile-text fixture: every string round-trips exactly, and no file holds a raw <, U+2028 or U+2029", () => {
-  // Scoped to qaa, the hostile-text language. Other fixture languages (qab,
-  // numbers-only) are built below but are not held to its assertions.
+  // Scoped to qaa, the hostile-text language (any other passing fixture language
+  // would be built below but not held to its assertions).
   const docs = build.readSources(FIXTURE_DIR).filter((s) => s.name === "qaa.json").map((s) => JSON.parse(s.text));
   assert.equal(docs.length, 1, "qaa.json is in the fixture folder");
   const all = JSON.stringify(docs);
@@ -735,4 +756,82 @@ test("hostile-text fixture: every string round-trips exactly, and no file holds 
     assert.ok(lang.groups.some((g) => g.label.includes("<b>")), "a hostile group label round-trips");
   }
   assert.ok(checked >= 5, "every fixture lesson was checked");
+});
+
+/* ------------------------------------------------ 8. the same-sections rule */
+
+const REFUSED_DIR = path.join(__dirname, "fixtures", "data-refused");
+
+test("sections: the numbers-only qab fixture is refused, naming every missing section", () => {
+  const r = build.generate(REFUSED_DIR);
+  assert.equal(r.failed, 1);
+  assert.equal(r.succeeded, 0);
+  assert.deepEqual(r.files, {}, "nothing is generated");
+  assert.equal(r.errors.length, 1, r.errors.join("\n"));
+  const e = r.errors[0];
+  assert.ok(e.startsWith("data/qab.json groups: missing "), e);
+  for (const s of ["lesson-2", "lesson-6", "words-1", "words-5", "phrases-1", "phrases-5", "an alphabet-* deck"]) {
+    assert.ok(e.includes(s), `names ${s}: ${e}`);
+  }
+  assert.ok(!e.split(". ")[0].replace("groups: missing ", ", ").split(", ").includes("lesson-1"), "lesson-1 is present, so it is not named");
+  assert.match(e, /Every language needs the same sections as the others/);
+});
+
+test("sections: a refused file is listed with the other files' errors, and main writes nothing", () => {
+  const qab = build.readSources(REFUSED_DIR);
+  const bad = fullFixture("bb", 2);
+  cardAt(bad, 0).hint = 7;
+  const sources = qab.concat([src("bb.json", bad), src("cc.json", fullFixture("cc", 3))]);
+  const r = build.generateFromSources(sources);
+  assert.equal(r.failed, 2);
+  assert.equal(r.succeeded, 1);
+  assert.ok(r.errors.some((e) => e.startsWith("data/qab.json groups: missing ")), r.errors.join("\n"));
+  assert.ok(r.errors.some((e) => e.startsWith("data/bb.json groups[0].lessons[0].cards[0].hint: ")), r.errors.join("\n"));
+  assert.equal(r.files["src/content/languages.js"], undefined, "no manifest when any file failed");
+  let writes = 0;
+  const logs = [];
+  const code = build.main([], {
+    readSources: () => sources,
+    write: () => { writes++; return { written: [], unchanged: [], deleted: [], keptStale: [] }; },
+    log: (s) => logs.push(s),
+    error: (s) => logs.push(s),
+  });
+  assert.equal(code, 1);
+  assert.equal(writes, 0, "write() is never called");
+  assert.ok(logs.some((s) => s.includes("data/qab.json groups: missing ")), logs.join("\n"));
+  assert.ok(logs.some((s) => s.includes("Nothing was written")));
+});
+
+test("sections: one missing words deck, phrases deck or alphabet deck is refused and named", () => {
+  const cases = [
+    ["words-3", (d) => { d.groups.find((g) => g.label === "Filler").lessons = d.groups.find((g) => g.label === "Filler").lessons.filter((l) => l.slug !== "words-3"); }],
+    ["phrases-5", (d) => { d.groups.find((g) => g.label === "Filler").lessons = d.groups.find((g) => g.label === "Filler").lessons.filter((l) => l.slug !== "phrases-5"); }],
+    ["an alphabet-* deck", (d) => { d.groups.find((g) => g.label === "Filler").lessons = d.groups.find((g) => g.label === "Filler").lessons.filter((l) => !l.slug.startsWith("alphabet-")); }],
+  ];
+  for (const [name, cut] of cases) {
+    const d = fullFixture("xx", 1);
+    cut(d);
+    const r = build.generateFromSources([src("xx.json", d)]);
+    assert.equal(r.failed, 1, name);
+    assert.deepEqual(r.files, {}, name);
+    assert.ok(r.errors.some((e) => e.startsWith(`data/xx.json groups: missing ${name}. `)), `${name}: ${r.errors.join("\n")}`);
+  }
+});
+
+test("sections: a complete file passes; a parked lesson counts as present; the rule is on unless a caller turns it off", () => {
+  const d = fullFixture("xx", 1);
+  assert.deepEqual(build.missingSections(build.parseSources([src("xx.json", d)]).models[0]), []);
+  assert.deepEqual(genOne(d).errors, []);
+  assert.deepEqual(build.generateFromSources([src("xx.json", d)]).errors, [], "the filler lessons are parked and still count");
+  const small = fixture("xx", 1);
+  assert.equal(build.generateFromSources([src("xx.json", small)]).failed, 1, "default: on");
+  assert.equal(build.generateFromSources([src("xx.json", small)], {}).failed, 1, "empty options: on");
+  assert.equal(genOne(small).failed, 0, "only requireSections: false turns it off");
+});
+
+test("sections: every real language and the qaa fixture pass the rule", () => {
+  const p = build.parseSources(build.readSources(DATA_DIR).concat(build.readSources(FIXTURE_DIR)));
+  assert.deepEqual(p.errors, []);
+  for (const m of p.models) assert.deepEqual(build.missingSections(m), [], m.code);
+  assert.ok(p.models.some((m) => m.code === "tlh") && p.models.some((m) => m.code === "qaa"));
 });

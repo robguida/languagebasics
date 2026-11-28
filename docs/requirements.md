@@ -10,18 +10,18 @@ This file describes what is true on the current branch. For code layout and comm
 
 ## 2. Languages and lessons
 1. Five languages: Albanian (Tosk), Spanish, Japanese, Bengali, and Klingon.
-2. Albanian, Spanish, Japanese and Bengali each have number lessons, an alphabet or script section, and Words and Phrases decks. Klingon has number lessons only for now (see item 6).
-3. The number lessons, in every language (except Klingon, see item 6):
+2. Every language has the same sections (LB-54): number lessons 1 to 6, an alphabet or script section, Words 1 to 5 and Phrases 1 to 5. Deck sizes may differ by language.
+3. The number lessons, in every language:
    1. Lesson 1: 0–10 (11 cards).
    2. Lesson 2: 11–19 (9 cards).
    3. Lesson 3: tens, 20–90 (8 cards).
    4. Lesson 4: 20–99 compounds (80 cards).
    5. Lesson 5, Big Number Roots: 56 cards in Albanian, Spanish and Japanese; 64 in Bengali. Reveal time 5 seconds.
    6. Lesson 6, Number Builder: 20 compound cards (for example 101, 1,500, 44,444, 2,500,000), in value order. Reveal time 10 seconds.
-4. Lesson 5 covers 100–900, 1,000–9,000, 10,000, 100,000, 1M–9M, billions, trillions and quadrillions (except Klingon, see item 6). Bengali adds 200,000–900,000, because Bengali counts in lakh.
+4. Lesson 5 covers 100–900, 1,000–9,000, 10,000, 100,000, 1M–9M, billions, trillions and quadrillions (Klingon stops at 9 million, see item 6). Bengali adds 200,000–900,000, because Bengali counts in lakh.
 5. Nothing is parked now. A lesson can still be parked (hidden from learners and never deployed) and brought back later.
 6. Klingon (LB-44) is the fifth language. It shows in the picker as exactly "Klingon (tlhIngan Hol)". Its code is `tlh`.
-   1. Numbers group only. No alphabet, words or phrases decks yet.
+   1. Klingon has every section (LB-54): Numbers, Alphabet (vowels 5 cards, consonants 17, letter groups 4, all 26), Words 1 to 5 and Phrases 1 to 5. Some decks are smaller than in the other languages, because only real Klingon is used.
    2. Lessons 1 to 4 have the same card counts as the other languages (11, 9, 8 and 80).
    3. Lesson 5, Big Number Roots: 45 cards. It covers the hundreds, thousands, ten-thousands, hundred-thousands and millions, and the digits 1–9. Nothing goes above 9 million, because the language has no word above a million.
    4. Lesson 6, Number Builder: 20 cards, the same numbers as the other languages.
@@ -70,7 +70,8 @@ This file describes what is true on the current branch. For code layout and comm
 5. Lesson ids that have shipped cannot be removed, renamed or reordered.
 6. Language content is owned by the language review. Engineers apply it and do not change it.
 7. The data format is version 2 (`formatVersion` is 2). A version 1 file is refused, and the error says how to move it up.
-8. A language may have only some lesson groups. Example: Numbers only.
+8. Every language must have the same sections (LB-54): lessons 1 to 6, at least one alphabet deck, words 1 to 5 and phrases 1 to 5. A parked lesson counts. A file missing any is refused, the error names what is missing, and nothing is written.
+9. The release tool's outside check also needs every language to serve lesson 1, an alphabet deck, words 1 and phrases 1. A numbers-only language fails it.
 
 ### 7a. The `ip` block (every language file)
 1. Every language file has an `ip` block. A file without one is refused.
@@ -115,11 +116,11 @@ This file describes what is true on the current branch. For code layout and comm
 ### 7d. Made-up languages
 1. Klingon is the first made-up language to ship (LB-44). More are planned. Each one is one new JSON file, like any other language.
 2. Spelling is exact. Capital and small letters are different letters (q and Q are not the same). The straight apostrophe (') is a letter. The app never changes case, and never swaps or strips the apostrophe.
-3. Capital I and small l look alike in the normal font. Klingon answers therefore use a fixed-width font, where they look different.
+3. Capital I and small l look alike in the normal font. Klingon answers therefore use a fixed-width font, where they look different. On a Klingon Alphabet deck the letter shown as the prompt uses it too.
 4. Klingon pronunciation hints use the owner's own syllable notation, approved on 2026-11-28. Examples: 9 is "Khoot", 8 is "Chorgh".
 5. Two made-up test languages prove the format. They are built in memory by the tests and never shipped:
-   1. `qaa`: status `owned`, with a 3-line notice and a ruling.
-   2. `qab`: Numbers only, status `free`, empty notice (`test/fixtures/data-extra/qab.json`). It proves that a Numbers-only language passes. The lesson-5 roots test exempts any language that is not natural and has no lesson 5 (qaa and qab). Klingon has a lesson 5, so it is checked.
+   1. `qaa`: status `owned`, with a 3-line notice and a ruling, and every section. It must pass.
+   2. `qab`: Numbers only, status `free`, empty notice (`test/fixtures/data-refused/qab.json`). The build must refuse it, naming each missing section. The old lesson-5 exemption is gone.
 
 ## 8. Deploy
 1. Only the `src/` folder is served.
@@ -132,4 +133,4 @@ This file describes what is true on the current branch. For code layout and comm
 3. A very long answer can push the buttons down on a small phone. Left as is by the owner's choice.
 4. Progress is saved by prompt text, not by card id. Saving by card id is planned and must land before any Words or Phrases deck that could repeat a prompt.
 5. More made-up languages are planned (see section 7d). A second script is not needed yet.
-6. Klingon has number lessons only. Alphabet, words and phrases decks are not built yet.
+6. (Retired by LB-54: Klingon now has alphabet, words and phrases decks.)

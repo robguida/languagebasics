@@ -4,8 +4,9 @@
  * non-empty, through the safe writer; natural languages are byte-identical (no
  * notice key); the page shows it with textContent only; the :lang(tlh) rule is
  * a system monospace stack with no text-transform; the privacy page and README
- * carry the full notice; blank-only text is refused (M1); the numbers-only
- * exemption comes from the data (M2); filler characters and notices with no
+ * carry the full notice; blank-only text is refused (M1); the ip status comes
+ * from the data and the roots check exempts no language (M2, LB-54); the prompt
+ * of a Klingon alphabet deck is tagged lang="tlh" too (LB-54); filler characters and notices with no
  * letter or number are refused. The guard tests use made-up fixture languages;
  * the manifest, page and font checks read the real data (Klingon among it), and
  * test/klingon.test.js holds the Klingon-only checks.
@@ -38,7 +39,9 @@ function doc(code, order, ip) {
 const OWNED = (short) => ({ status: "owned", freeOnly: true, notice: { full: ["Full line."], short }, ruling: { id: "IP-0001", date: "2026-11-14" } });
 const FREE_EMPTY = () => ({ status: "free", freeOnly: false, notice: { full: [], short: "" }, ruling: { id: "IP-0001", date: "2026-11-14" } });
 const src = (name, d) => ({ name, text: JSON.stringify(d, null, 2) });
-const gen = (sources) => build.generateFromSources(sources);
+// These tests check the notice rules on small one-lesson files, so they skip the
+// same-sections rule (LB-54; it has its own tests in build-data.test.js).
+const gen = (sources) => build.generateFromSources(sources, { requireSections: false });
 const errs = (d) => gen([src("xx.json", d)]).errors;
 const runManifest = (text) => { const w = {}; const sb = { window: w }; vm.createContext(sb); vm.runInContext(text, sb); return structuredClone(w.LB_LANGUAGES); };
 
@@ -90,12 +93,11 @@ test("natural languages: no notice key in languages.js (Klingon only), and the r
   assert.deepEqual(build.check(files), { differs: [], missing: [], stale: [] });
 });
 
-test("the made-up fixture: qaa's short notice is in the manifest, qab has none", () => {
+test("the made-up fixture: qaa's short notice is in the manifest", () => {
   const r = build.generate(FIXTURE_DATA_DIR);
   const langs = runManifest(r.files["src/content/languages.js"]);
   const qaa = JSON.parse(fs.readFileSync(path.join(FIXTURE_DATA_DIR, "qaa.json"), "utf8"));
   assert.equal(langs.find((l) => l.code === "qaa").notice, qaa.ip.notice.short);
-  assert.equal("notice" in langs.find((l) => l.code === "qab"), false);
 });
 
 /* ------------------------------------------------------------ the page: shows */
@@ -103,11 +105,13 @@ test("the made-up fixture: qaa's short notice is in the manifest, qab has none",
 test("index.html: the notice is set with textContent only, and the element starts hidden", () => {
   const html = read("src/index.html");
   assert.match(html, /<p id="ipNotice" class="ip-notice" hidden><\/p>/);
-  const fn = html.slice(html.indexOf("function renderIpNotice"), html.indexOf("function renderIpNotice") + 900);
+  const fn = html.slice(html.indexOf("function renderIpNotice"), html.indexOf("function renderIpNotice") + 1300);
   assert.ok(/getElementById\("ipNotice"\)/.test(fn));
   assert.ok(/el\.textContent = text/.test(fn), "uses textContent");
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write\(\s*text/.test(fn), "no HTML sink for the notice");
   assert.ok(/activeCode === "tlh"/.test(fn) && /getElementById\("word"\)/.test(fn) && /setAttribute\("lang", "tlh"\)/.test(fn), "the answer element #word gets lang=tlh");
+  // LB-54: the prompt (#number) shows a Klingon letter on an alphabet deck, so it is tagged there only.
+  assert.ok(/getElementById\("number"\)/.test(fn) && /\^tlh\\\/alphabet-/.test(fn), "the prompt #number gets lang=tlh on a Klingon alphabet deck only");
   assert.ok(!/querySelector\("\.card"\)/.test(fn), "the whole card is not tagged");
   assert.ok(!/documentElement[^;]*lang|<html[^>]*tlh/.test(html), "<html> lang is untouched");
 });
@@ -162,13 +166,15 @@ test("M1: a blank-only notice.short, notice line or card note is refused", () =>
 
 /* ----------------------------------------------------------- M2 data-keyed */
 
-test("M2: the numbers-only exemption reads the ip status from the data, not a typed list", () => {
+test("M2: the ip status comes from the data; the roots check has no exemption and no typed-in list (LB-54)", () => {
   const data = loadData([build.DATA_DIR, FIXTURE_DATA_DIR]);
   const by = new Map(data.languages.map((l) => [l.code, l]));
   for (const code of ["sq", "es", "ja", "bn"]) assert.equal(by.get(code).ipStatus, "natural", code);
   assert.equal(by.get("qaa").ipStatus, "owned");
-  assert.equal(by.get("qab").ipStatus, "free");
-  assert.ok(!/\["qaa",\s*"qab"\]/.test(read("test/number-lessons.test.js")), "no typed-in fixture list");
+  assert.equal(by.has("qab"), false, "the numbers-only qab is a refused case, not in the passing fixture folder");
+  const src = read("test/number-lessons.test.js");
+  assert.ok(!/\["qaa",\s*"qab"\]/.test(src), "no typed-in fixture list");
+  assert.ok(!/ipStatus/.test(src), "the roots check does not exempt by ip status");
 });
 
 /* -------------------------------------------------------- filler characters */

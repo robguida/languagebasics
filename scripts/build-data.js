@@ -36,7 +36,9 @@
  *
  * Error handling: every data file and every card is checked, and checking goes
  * on after an error so one run lists them all, each with its file and place
- * (e.g. data/sq.json groups[2].lessons[4].cards[3].hint). If any data file
+ * (e.g. data/sq.json groups[2].lessons[4].cards[3].hint). A language file
+ * that lacks any section the others have (lessons 1-6, an alphabet deck,
+ * words 1-5, phrases 1-5) fails too, naming each missing one. If any data file
  * fails, NOTHING is written and the exit code is 1. A file at a generated path
  * that lacks the GENERATED banner is never overwritten (nothing is written).
  * Writes go to temp files first and are then renamed into place; a rename that
@@ -81,6 +83,26 @@ const KEYS = {
   lesson: ["slug", "parked", "label", "title", "revealMs", "rollup", "recallPrompt", "notes", "cards", "cardRefs"],
   card: ["id", "prompt", "answer", "hint", "audio", "note"],
 };
+
+/* LB-54: every language has the same sections as the others. A language file
+ * must hold every slug in SECTION_SLUGS and at least one lesson whose slug
+ * starts with SECTION_PREFIX (its alphabet decks; their slugs differ by script).
+ * A parked lesson counts as present: parking is a separate switch. A file that
+ * misses any of them is refused, with every missing one named. */
+const SECTION_SLUGS = [
+  "lesson-1", "lesson-2", "lesson-3", "lesson-4", "lesson-5", "lesson-6",
+  "words-1", "words-2", "words-3", "words-4", "words-5",
+  "phrases-1", "phrases-2", "phrases-3", "phrases-4", "phrases-5",
+];
+const SECTION_PREFIX = "alphabet-";
+
+/** The sections a language model is missing, as plain names (empty when complete). */
+function missingSections(model) {
+  const have = new Set(model.groups.flatMap((g) => g.lessons.map((l) => l.slug)));
+  const missing = SECTION_SLUGS.filter((s) => !have.has(s));
+  if (![...have].some((s) => s.startsWith(SECTION_PREFIX))) missing.push(`an ${SECTION_PREFIX}* deck`);
+  return missing;
+}
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -570,10 +592,14 @@ function readSources(dataDir, fsImpl) {
  * Pure core, part 1: parse and check data file texts. The tests read the data
  * through this same function, so they see exactly what the build sees.
  * @param {Array<{name: string, text?: string, readError?: string}>} sources
+ * @param {{requireSections?: boolean}} [opts] requireSections: false skips the
+ *   same-sections rule. Only unit tests of other format rules pass it, with
+ *   small made-up files; the build itself (main, generate, parse) never does.
  * @returns {{ models: object[], succeeded: number, failed: number, errors: string[] }}
  *   models are the languages that passed, sorted by language.order.
  */
-function parseSources(sources) {
+function parseSources(sources, opts) {
+  const requireSections = !(opts && opts.requireSections === false);
   const errors = [];
   const results = []; // { name, where, model|null }
 
@@ -600,7 +626,16 @@ function parseSources(sources) {
     }
     const v = validateLanguage(where, fileCode, doc);
     errors.push(...v.errors);
-    results.push({ name: src.name, where, model: v.model });
+    let model = v.model;
+    if (model && requireSections) {
+      const missing = missingSections(model);
+      if (missing.length) {
+        errors.push(`${where} groups: missing ${missing.join(", ")}. Every language needs the same sections as the others: ` +
+          `lessons lesson-1 to lesson-6, at least one ${SECTION_PREFIX}* deck, words-1 to words-5 and phrases-1 to phrases-5 (a parked lesson counts)`);
+        model = null;
+      }
+    }
+    results.push({ name: src.name, where, model });
   }
 
   // Cross-file rule: each language's order is unique (it sets the dropdown order
@@ -630,11 +665,12 @@ function parseSources(sources) {
 /**
  * Pure core, part 2: turn data file texts into output files.
  * @param {Array<{name: string, text?: string, readError?: string}>} sources
+ * @param {{requireSections?: boolean}} [opts] passed to parseSources
  * @returns {{ files: Object<string,string>, succeeded: number, failed: number, errors: string[] }}
  *   files maps a repo-relative path (forward slashes) to its full text.
  */
-function generateFromSources(sources) {
-  const { models, succeeded, failed, errors } = parseSources(sources);
+function generateFromSources(sources, opts) {
+  const { models, succeeded, failed, errors } = parseSources(sources, opts);
   const files = {};
   for (const m of models) {
     for (const g of m.groups) {
@@ -899,6 +935,9 @@ module.exports = {
   parseSources,
   readSources,
   validateLanguage,
+  missingSections,
+  SECTION_SLUGS,
+  SECTION_PREFIX,
   renderLesson,
   renderManifest,
   check,
