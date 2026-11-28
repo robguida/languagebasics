@@ -1,4 +1,4 @@
-/* LB-44: Klingon (tlh) numbers lessons 1-6.
+/* LB-44 / LB-54: Klingon (tlh) numbers, alphabet, words and phrases.
  *
  * Reads the Klingon data through the build's own parser (test/helpers/load-data.js)
  * and checks the committed generated files. The Klingon forms themselves belong to
@@ -42,13 +42,35 @@ function collect(items, check) {
 // Klingon letters, case-exact: a b ch D e gh H I j l m n ng o p q Q r S t tlh u v w y and the apostrophe
 const WORD = /^(?:ch|gh|ng|tlh|[abDeHIjlmnopqQrStuvwy]|')+$/;
 const WA_UY = "wa''uy'";
+// LB-54: phrase answers may end in ? or ! (or hold a comma); straight marks only.
+const WORD_P = /^(?:ch|gh|ng|tlh|[abDeHIjlmnopqQrStuvwy]|')+[?!,]*$/;
+// Alphabet answers are English sound descriptions, so the letter check skips them.
+const isAlpha = (it) => it.lesson.startsWith("alphabet-");
+const klingonCards = tlhCards.filter((x) => !isAlpha(x));
 
-test("Klingon has exactly lessons 1 to 6 live, in order, one Numbers group, none parked", () => {
-  assert.deepEqual(tlhRows.map((r) => r.slug), ["lesson-1", "lesson-2", "lesson-3", "lesson-4", "lesson-5", "lesson-6"]);
-  assert.deepEqual(tlhRows.map((r) => r.count), [11, 9, 8, 80, 45, 20]);
-  assert.ok(tlhRows.every((r) => !r.parked && r.group === "Numbers"));
+const EXPECT = [
+  ["lesson-1", "Numbers", 11], ["lesson-2", "Numbers", 9], ["lesson-3", "Numbers", 8],
+  ["lesson-4", "Numbers", 80], ["lesson-5", "Numbers", 45], ["lesson-6", "Numbers", 20],
+  ["alphabet-vowels", "Alphabet", 5], ["alphabet-consonants", "Alphabet", 17],
+  ["alphabet-digraphs", "Alphabet", 4], ["alphabet-all", "Alphabet", 26],
+  ["words-1", "Words & Phrases", 6], ["phrases-1", "Words & Phrases", 3],
+  ["words-2", "Words & Phrases", 7], ["phrases-2", "Words & Phrases", 4],
+  ["words-3", "Words & Phrases", 10], ["phrases-3", "Words & Phrases", 8],
+  ["words-4", "Words & Phrases", 15], ["phrases-4", "Words & Phrases", 8],
+  ["words-5", "Words & Phrases", 10], ["phrases-5", "Words & Phrases", 6]
+];
+
+test("Klingon has exactly its full lesson list live, in three groups, none parked", () => {
+  assert.deepEqual(tlhRows.map((r) => r.slug).sort(), EXPECT.map((e) => e[0]).sort());
+  for (const [slug, group, count] of EXPECT) {
+    const r = tlhRows.find((x) => x.slug === slug);
+    assert.ok(r, slug + " is live");
+    assert.equal(r.count, count, slug + " card count");
+    assert.equal(r.group, group, slug + " group");
+    assert.ok(!r.parked, slug + " not parked");
+  }
   const lang = data.languages.find((l) => l.code === "tlh");
-  assert.equal(lang.groups.length, 1);
+  assert.deepEqual(lang.groups.map((g) => g.label), ["Numbers", "Alphabet", "Words & Phrases"]);
   assert.equal(lang.defaultLesson, "tlh/lesson-1");
   assert.equal(tlhDoc.ip.status, "owned");
   for (const r of tlhRows) assert.ok(fs.existsSync(path.join(ROOT, generatedPath(r))), `${r.id} generated file exists`);
@@ -56,15 +78,15 @@ test("Klingon has exactly lessons 1 to 6 live, in order, one Numbers group, none
   assert.deepEqual(dir, tlhRows.map((r) => r.file).sort(), "no extra file in src/content/tlh");
   const { languages } = world.loadManifest();
   const live = languages.find((l) => l.code === "tlh").groups.flatMap((g) => g.lessons.map((l) => l.id));
-  assert.deepEqual([...live], tlhRows.map((r) => r.id), "the manifest lists the same six");
+  assert.deepEqual([...live].sort(), tlhRows.map((r) => r.id).sort(), "the manifest lists the same lessons");
 });
 
-test("every answer uses only Klingon letters, case kept, spaces and the ' | ' split", () => {
-  const bad = collect(tlhCards, (it) => {
+test("every Numbers and Words + Phrases answer uses only Klingon letters, case kept, spaces and the ' | ' split (not Alphabet)", () => {
+  const bad = collect(klingonCards, (it) => {
     const a = it.c.answer;
     if (typeof a !== "string" || !a.length) return `${ids(it)}: empty answer`;
     for (const line of a.split(" | ")) {
-      for (const w of line.split(" ")) if (!WORD.test(w)) return `${ids(it)}: "${w}" has a character that is not a Klingon letter`;
+      for (const w of line.split(" ")) if (!WORD_P.test(w)) return `${ids(it)}: "${w}" has a character that is not a Klingon letter`;
     }
     return null;
   });
@@ -99,14 +121,14 @@ test("NFC and no hidden characters in any answer, hint or prompt", () => {
   assert.deepEqual(bad, []);
 });
 
-test("' | ' splits: at most 4 lines, none empty, each split sits at a space between whole words", () => {
-  const bad = collect(tlhCards, (it) => {
+test("' | ' splits: at most 4 lines, none empty, each split sits at a space between whole words (not Alphabet)", () => {
+  const bad = collect(klingonCards, (it) => {
     const a = it.c.answer;
     const lines = a.split(" | ");
     if (lines.length > 4) return `${ids(it)}: ${lines.length} lines`;
     if (lines.some((l) => !l.trim())) return `${ids(it)}: empty line`;
     if (/\S\|/.test(a) || /\|\S/.test(a)) return `${ids(it)}: a bar touches a word`;
-    if (lines.join(" ").split(" ").some((w) => !WORD.test(w))) return `${ids(it)}: a split cuts a word`;
+    if (lines.join(" ").split(" ").some((w) => !WORD_P.test(w))) return `${ids(it)}: a split cuts a word`;
     // A split must fall after a whole magnitude word, so "w | a'" and "cha'b | Ip" are caught.
     for (let i = 0; i < lines.length - 1; i++) {
       if (!/(?:'uy'|bIp|netlh|SaD|vatlh|maH)$/.test(lines[i])) return `${ids(it)}: line ${i + 1} ("${lines[i]}") does not end with a magnitude word`;
@@ -114,7 +136,7 @@ test("' | ' splits: at most 4 lines, none empty, each split sits at a space betw
     return null;
   });
   assert.deepEqual(bad, []);
-  assert.ok(tlhCards.some((x) => x.c.answer.includes(" | ")), "some answers do split");
+  assert.ok(klingonCards.some((x) => x.c.answer.includes(" | ")), "some answers do split");
 });
 
 test("spot checks: 7, 4, 10 and the hint for 8", () => {
@@ -151,7 +173,10 @@ test("every loaded answer, hint and prompt equals the data", () => {
   for (const row of tlhRows) {
     let lesson;
     try { lesson = world.loadLesson(row).lesson; } catch (e) { bad.push(`${row.id}: could not load (${e.message})`); continue; }
-    const src = tlhCards.filter((x) => x.lesson === row.slug);
+    let src = tlhCards.filter((x) => x.lesson === row.slug);
+    // A combined deck (cardRefs) holds no cards of its own: its cards are the ones its refs name.
+    const refs = tlhDoc.groups.flatMap((g) => g.lessons).find((l) => l.slug === row.slug).cardRefs;
+    if (Array.isArray(refs)) src = refs.map((id) => tlhCards.find((x) => x.c.id === id)).filter(Boolean);
     if (lesson.cards.length !== src.length) { bad.push(`${row.id}: ${lesson.cards.length} cards, data has ${src.length}`); continue; }
     src.forEach((it, i) => {
       const k = lesson.cards[i];
@@ -186,4 +211,36 @@ test("lesson and card notes in the data (such as the ones on 10,000 and 100,000)
     for (const c of (l.cards || [])) if (c.note && all.includes(c.note)) leaked.push(c.note);
   }
   assert.deepEqual(leaked, []);
+});
+test("phrase punctuation: only straight ? ! , ; ? and ! only at the end of a phrase answer", () => {
+  const phrases = tlhCards.filter((x) => x.lesson.startsWith("phrases-"));
+  assert.ok(phrases.length > 0);
+  const bad = collect(phrases, (it) => {
+    const a = it.c.answer;
+    if (/[\u2018-\u201F\u2026\u00BF\u00A1\uFF01\uFF1F\uFF0C]/.test(a)) return `${ids(it)}: smart or look-alike punctuation`;
+    if (/[?!][^?!]/.test(a)) return `${ids(it)}: ? or ! not at the end`;
+    if (/[.;:"()]/.test(a)) return `${ids(it)}: punctuation outside ? ! ,`;
+    return null;
+  });
+  assert.deepEqual(bad, []);
+  assert.ok(phrases.some((x) => /[?]$/.test(x.c.answer)) && phrases.some((x) => /!$/.test(x.c.answer)), "both ? and ! endings occur");
+  assert.deepEqual(klingonCards.filter((x) => !x.lesson.startsWith("phrases-") && /[?!]/.test(x.c.answer)).map(ids), [], "words and numbers carry no ? or !");
+});
+
+test("the alphabet prompts are exactly the 26 Klingon letters, once each", () => {
+  const LETTERS = ["a", "b", "ch", "D", "e", "gh", "H", "I", "j", "l", "m", "n", "ng", "o", "p", "q", "Q", "r", "S", "t", "tlh", "u", "v", "w", "y", "'"];
+  const own = tlhCards.filter((x) => ["alphabet-vowels", "alphabet-consonants", "alphabet-digraphs"].includes(x.lesson));
+  assert.deepEqual(own.map((x) => String(x.c.prompt)).sort(), [...LETTERS].sort());
+  assert.equal(new Set(own.map((x) => String(x.c.prompt))).size, 26);
+  assert.ok(own.some((x) => x.c.prompt === "'"), "the apostrophe card's prompt is a single straight apostrophe");
+});
+
+test("alphabet-all points only at cards in the other three alphabet decks, each exactly once", () => {
+  const all = tlhDoc.groups.flatMap((g) => g.lessons).find((l) => l.slug === "alphabet-all");
+  assert.ok(all && Array.isArray(all.cardRefs), "alphabet-all uses cardRefs");
+  assert.ok(!all.cards, "alphabet-all has no cards of its own");
+  const pool = tlhCards.filter((x) => ["alphabet-vowels", "alphabet-consonants", "alphabet-digraphs"].includes(x.lesson)).map((x) => x.c.id);
+  assert.equal(all.cardRefs.length, 26);
+  assert.equal(new Set(all.cardRefs).size, all.cardRefs.length, "no card twice");
+  assert.deepEqual([...all.cardRefs].sort(), [...pool].sort(), "exactly the other three decks' cards");
 });
