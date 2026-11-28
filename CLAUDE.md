@@ -9,8 +9,8 @@ Read this first to orient on the codebase: what it is, the stack, layout, conven
 LanguageBasics is a hobby **language flashcard web app**. RandBMedia-owned (Rob's own product surface).
 
 - **Live at:** `https://bengusa.pro/languagebasics/` (on bengusa.pro's Lightsail box). For the old address, see "Old host" under Deploy.
-- **5 languages:** Albanian (`sq`, Tosk), Spanish (`es`), Japanese (`ja`), Bengali (`bn`) and Klingon (`tlh`). The first four each have number lessons, an Alphabet / script section, and Words + Phrases decks.
-- **Klingon (`tlh`, LB-44) is numbers only.** One Numbers group, lessons 1 to 6: 11, 9, 8, 80, 45 and 20 cards (173 in all). No alphabet, words or phrases. The linguist owns every Klingon form, hint and the notice text. See "Klingon (LB-44)".
+- **5 languages:** Albanian (`sq`, Tosk), Spanish (`es`), Japanese (`ja`), Bengali (`bn`) and Klingon (`tlh`). Every language has the same sections (LB-54): number lessons 1 to 6, an Alphabet / script section, and Words 1 to 5 + Phrases 1 to 5 decks. The build refuses a language that lacks any (see "Adding a language").
+- **Klingon (`tlh`, LB-44, LB-54) has every section.** Numbers lessons 1 to 6 (11, 9, 8, 80, 45 and 20 cards), Alphabet (4 decks: vowels 5, consonants 17, letter groups 4, all 26), Words 1 to 5 (6, 7, 10, 15 and 10 cards) and Phrases 1 to 5 (3, 4, 8, 8 and 6 cards). Some decks are smaller than in the other languages because only real Klingon is used. The linguist owns every Klingon form, hint and the notice text. See "Klingon (LB-44)".
 - **Live number lessons (each language):**
   1. Lesson 1 — Numbers 0–10 (11 cards)
   2. Lesson 2 — Numbers 11–19 (9 cards)
@@ -76,7 +76,8 @@ test/                     # node --test suite (NOT served)
   helpers/load-data.js    # LB-42: reads data/*.json with the build's own parser
   fixtures/shipped-lesson-ids.json  # lesson ids that have shipped (see "Adding a language")
   fixtures/card-id-high-marks.json  # each lesson's highest card id, locked (see "Card counts")
-  fixtures/data-extra/    # made-up test languages (qaa, qab); prove a new language needs no test edits
+  fixtures/data-extra/    # made-up test language (qaa, all sections); proves a new language needs no test edits
+  fixtures/data-refused/  # LB-54: qab (numbers only); the build must refuse it
 docs/                     # concept/source files, NOT served (see Docs)
 package.json              # name, test / build:data / check:data scripts — no deps
 ```
@@ -113,11 +114,11 @@ package.json              # name, test / build:data / check:data scripts — no 
 - **Data:** `data/tlh.json`. It is the only franchise language: `ip.status` is `owned`, with a full notice and a short one.
 - **Short notice:** shown in a line above the card (`#ipNotice` in `index.html`) on any lesson whose manifest entry has a `notice`. Today that is Klingon only. It comes from `notice` in `languages.js` (the build writes `notice.short` there, when it is not empty) and is set with `textContent`.
 - **Full notice:** written as `//` comment lines under the banner of every `src/content/tlh/` lesson file, and as `  //` lines above the Klingon block in `languages.js`. It is also on the privacy page and README. No other generated file has comment lines.
-- **Font:** the answer line (`#word`) gets `lang="tlh"` on a Klingon lesson, and so does each row of the results list's missed cards. `styles.css` sets a system monospace stack for `:lang(tlh)`, so a capital I is not mistaken for a small l. No font file, no external request, no case-changing rule anywhere.
+- **Font:** the answer line (`#word`) gets `lang="tlh"` on a Klingon lesson, and on a Klingon Alphabet deck the prompt (`#number`) gets it too (LB-54). So does each row of the results list's missed cards. `styles.css` sets a system monospace stack for `:lang(tlh)`, so a capital I is not mistaken for a small l. No font file, no external request, no case-changing rule anywhere.
 - **Answers are byte-exact:** case matters (`Soch`, `loS`, `wa'maH`) and the apostrophe is always the straight one (U+0027). Millions keep their double apostrophe (`wa''uy'`). Never retype, trim or "fix" quotes in Klingon text. `test/klingon.test.js` guards this.
 - **Cards with a one-line `note`** (10,000 and 100,000) keep it in the data only. It is never written to a generated file or shown.
-- **To switch Klingon off:** remove `data/tlh.json`, run `npm run build:data`, then `npm test`. The build deletes the generated Klingon files and the manifest row (the empty `src/content/tlh/` folder may stay). `test/klingon.test.js` skips itself with a stated reason, and the data-keyed checks in `test/ip-format.test.js` and `test/lb44-notice.test.js` follow the data. Once Klingon has shipped, also taking its lines out of `test/fixtures/shipped-lesson-ids.json` and `card-id-high-marks.json` needs the owner's go. That is the one exception to "never lower or remove a line".
-- **Pinned counts:** `test/klingon.test.js` pins the lesson list and the card counts (11, 9, 8, 80, 45, 20) on purpose, as an acceptance check. It is the one exception to "changing a lesson's cards needs no test edit".
+- **To switch Klingon off:** remove `data/tlh.json`, run `npm run build:data`, then `npm test`. The build deletes the generated Klingon files and the manifest row (the empty `src/content/tlh/` folder may stay). The same-sections rule only checks files that exist, so removing the whole file is fine; the release tool's outside check only checks languages in the release. `test/klingon.test.js` skips itself with a stated reason, and the data-keyed checks in `test/ip-format.test.js` and `test/lb44-notice.test.js` follow the data. Once Klingon has shipped, also taking its lines out of `test/fixtures/shipped-lesson-ids.json` and `card-id-high-marks.json` needs the owner's go. That is the one exception to "never lower or remove a line".
+- **Pinned counts:** `test/klingon.test.js` pins the lesson list (in picker order) and every card count on purpose (Numbers 11, 9, 8, 80, 45, 20; Alphabet 5, 17, 4, 26; Words 6, 7, 10, 15, 10; Phrases 3, 4, 8, 8, 6), as an acceptance check. It is the one exception to "changing a lesson's cards needs no test edit".
 - **Release:** once Klingon ships, add its lesson ids to `test/fixtures/shipped-lesson-ids.json` and its highest card ids to `test/fixtures/card-id-high-marks.json`.
 
 ### Parked lessons (LB-34)
@@ -139,7 +140,7 @@ package.json              # name, test / build:data / check:data scripts — no 
 
 `sq` is the Albanian namespace. A new language is **one new file, `data/<code>.json`** (format version 2, with its `ip` block), then `npm run build:data` — **no engine change and no edit to `index.html`**. The build writes its lesson files and its entry in `src/content/languages.js`; the picker, the `?lesson=` whitelist, the default lesson and the card counts all come from that file. `language.order` sets where it sits in the language list. The engine is language-agnostic.
 
-**No test edits are needed (LB-42).** The tests read the languages, lessons, card counts and parked flags from `data/*.json` through the build's own parser (`test/helpers/load-data.js`). Every data-driven test also runs once with the made-up test languages (qaa, qab) added (`test/fixtures/data-extra/`, built in memory, never shipped), which proves a new language passes with no test edits. Run `npm test` after `npm run build:data`.
+**No test edits are needed (LB-42).** The tests read the languages, lessons, card counts and parked flags from `data/*.json` through the build's own parser (`test/helpers/load-data.js`). Every data-driven test also runs once with the made-up test language (qaa) added (`test/fixtures/data-extra/`, built in memory, never shipped), which proves a new language passes with no test edits. Run `npm test` after `npm run build:data`.
 
 **The `ip` block (LB-43).** Every language file needs one. Full rules are in `docs/requirements.md` section 7; the checks are in `scripts/build-data.js`.
 1. `ip.status` is `natural`, `free`, `owned` or `licensed`. A real language is `{ "status": "natural" }` and nothing else (any extra key is an error).
@@ -148,7 +149,9 @@ package.json              # name, test / build:data / check:data scripts — no 
 4. **Text guard** on notice lines and card notes: refused are control characters (TAB, CR and LF included), hidden formatting characters (text-direction controls, zero-width characters including ZWJ and ZWNJ, BOM), lone surrogates, unassigned code points, line and paragraph separators, `*/` and `<`; the text must be in NFC form and a string. Notice text (full lines and short) also refuses Private Use characters, invisible filler characters (Hangul fillers, the braille blank, non-ASCII spaces), blank text (spaces only), and text with no letter or number in it. A blank card note is refused too. Lengths count code points. The guard covers notice and note text only. Do not widen it to titles, answers, hints or names without a ticket (Bengali needs ZWJ and ZWNJ there).
 5. A language marked free only never goes in anything that is sold.
 
-**Made-up test languages.** The tests build two in memory, next to the real data, and they never ship: `qaa` (status `owned`, a 3-line notice and a ruling; `test/fixtures/data-extra/qaa.json`) and `qab` (Numbers only, `free`, empty notice; `test/fixtures/data-extra/qab.json`). `qab` proves that a language with only Numbers passes: the lesson-5 roots test exempts any language that is not `natural` and has no lesson 5 (qaa and qab). Klingon has a lesson 5, so it is checked.
+**Same sections in every language (LB-54).** Every language file must have lesson-1 to lesson-6, words-1 to words-5, phrases-1 to phrases-5 and at least one `alphabet-*` lesson. A parked lesson counts. A file missing any is refused: the error names what is missing, it is listed with the other errors, and nothing is written. Deck sizes may differ by language. The lesson-5 exemption is gone.
+
+**Made-up test languages.** The tests build them in memory, next to the real data, and they never ship. `qaa` (status `owned`, a 3-line notice and a ruling, all sections; `test/fixtures/data-extra/qaa.json`) must pass. `qab` (Numbers only, `free`, empty notice; `test/fixtures/data-refused/qab.json`) must be refused, with each missing section named.
 
 **Shipped lesson ids:** `test/fixtures/shipped-lesson-ids.json` lists every lesson id that has shipped, in picker order. Saved progress and `?lesson=` links use these ids. Adding lessons is fine anywhere. Removing or renaming a shipped lesson, or changing their order, fails `test/manifest.test.js`. Once a new lesson ships, add its id to that file.
 
@@ -174,7 +177,7 @@ package.json              # name, test / build:data / check:data scripts — no 
 - `order` is a unique positive number and sets the language order. `defaultLesson` must be a live (not parked) lesson. `rollup` is required (true/false). `revealMs`, `recallPrompt`, `parked` and `notes` are optional.
 - On each card, `id`, `prompt`, `answer` and `hint` are required. The build accepts any string as `hint`, even `""`, but the tests require a non-empty hint on every card. `audio` is optional.
 - **`formatVersion` is 2 (LB-43).** A version 1 file is refused, and the error says how to move it up. Every language file has an `ip` block (see "The `ip` block" below).
-- A language may have only some lesson groups (for example Numbers only). Each language has its own topic list.
+- Every language has the same sections (see "Same sections in every language"). A language may not drop a group. Each language keeps its own deck sizes and topic labels.
 - Each lesson has exactly one of `cards` or `cardRefs`. The combined alphabet decks (`alphabet-all`) use `cardRefs`: a list of card ids from the other alphabet decks, so their cards are never copied.
 - **Card `id`** (JSON only, never written to `src/`): `<slug>.<NNN>`, NNN = the card's place when the data was converted, padded to 3 digits. It is never taken from the card text and is frozen: rewording or moving a card keeps its id. A new card gets the highest NNN used for that slug (counting retired ids) + 1. A deleted card's id goes into `retiredCardIds` and is never reused.
 - `notes` hold the comments that used to sit in the `.js` files. They are never written to `src/`.

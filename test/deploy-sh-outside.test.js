@@ -19,8 +19,9 @@
  *  - the connection is lost during the automatic rollback (rc 255): exit 1, the new release may
  *    still be live.
  *  (the server refusing the automatic rollback, rc 1: deploy-sh-outside-rc.test.js)
- *  - LB-44, own world: a numbers-only language passes the per-language check; a language with an
- *    alphabet deck but no words-1.js fails it and is rolled back.
+ *  - LB-54, own world: every language must serve lesson 1, an alphabet deck, words-1.js and
+ *    phrases-1.js. A numbers-only language fails and is rolled back; so does a language with no
+ *    phrases-1.js.
  */
 "use strict";
 
@@ -122,38 +123,60 @@ describe("deploy.sh: a failed outside check rolls the new release back", { skip:
   });
 });
 
-/* LB-44: a numbers-only language (lesson files, no alphabet or words deck) passes the per-language
- * check; a language with an alphabet deck but no words-1.js (half a set) still fails it. Own world,
- * so the suite above keeps its own last good release. */
+/* LB-54: every language must serve every section. With four full languages live (release A), a
+ * release that adds a numbers-only language fails the per-language check, names each missing deck,
+ * and is rolled back; so does a language with an alphabet deck and words-1.js but no phrases-1.js.
+ * Own world, so the suite above keeps its own last good release. */
 describe("deploy.sh: per-language check, numbers-only and half-set languages", { skip: SKIP }, () => {
-  const NUMBERS_ONLY = Object.assign({}, DECKS, { "src/content/tlh/lesson-1.js": "window.LB_LESSON = { l: \"tlh\" };\n" });
-  const S = suiteWorld({ files: NUMBERS_ONLY });
+  const S = suiteWorld({ files: DECKS });
   let A = "";
 
-  it("a numbers-only language (lesson 1, no alphabet or words deck) passes the outside checks", () => {
+  /* Commit the given files on top of the checkout, push, return the new commit id. */
+  function commitFiles(files, msg) {
+    const w = S.w;
+    for (const [rel, text] of Object.entries(files)) write(path.join(w.checkout, ...rel.split("/")), text);
+    w.git("add", "-A");
+    w.git("commit", "-q", "-m", msg);
+    w.git("push", "-q", "origin", "HEAD:main");
+    return w.git("rev-parse", "HEAD");
+  }
+
+  it("release A (four full languages) goes live and passes the outside checks", () => {
     const w = S.w;
     const r = w.run([], { LB_EXPECT_SHA: w.sha, FAKE_HEADERS: HEADERS });
     assert.equal(r.code, 0, r.all);
     A = builtId(r);
     assert.equal(w.boxLive(), A);
-    assert.match(r.all.replace(/\r\n/g, "\n"), /OUTSIDE OK: .*languages: bn es ja sq tlh$/m);
-    assert.doesNotMatch(r.all, /language tlh:/);
   });
 
-  it("a language with an alphabet deck but no words-1.js fails, names words-1.js, and is rolled back", () => {
+  it("a numbers-only language (lesson 1, no alphabet, words or phrases deck) fails, names each deck, and is rolled back", () => {
     const w = S.w;
-    write(path.join(w.checkout, "src", "content", "tlh", "alphabet-1.js"), "window.LB_LESSON = { a: \"tlh\" };\n");
-    w.git("add", "-A");
-    w.git("commit", "-q", "-m", "half set");
-    w.git("push", "-q", "origin", "HEAD:main");
-    const sha = w.git("rev-parse", "HEAD");
+    const sha = commitFiles({ "src/content/tlh/lesson-1.js": "window.LB_LESSON = { l: \"tlh\" };\n" }, "numbers only");
     const r = w.run([], { LB_EXPECT_SHA: sha, FAKE_HEADERS: HEADERS });
     assert.equal(r.code, 1, r.all);
     const id = builtId(r);
-    assert.ok(r.err.includes(`OUTSIDE FAIL for release ${id} (1 problem(s)):`), r.err);
-    assert.match(r.err.replace(/\r\n/g, "\n"), /^ {2}- language tlh: content\/tlh\/words-1\.js is not in the release$/m);
-    assert.doesNotMatch(r.err, /alphabet-\(none\)/);
-    assert.ok(r.err.includes(`FAILED: release ${id} failed the outside checks and was rolled back`), r.err);
-    assert.equal(w.boxLive(), A, "the numbers-only release is live again");
+    const err = r.err.replace(/\r\n/g, "\n");
+    assert.ok(err.includes(`OUTSIDE FAIL for release ${id} (3 problem(s)):`), err);
+    assert.match(err, /^ {2}- language tlh: content\/tlh\/alphabet-\(none\) is not in the release$/m);
+    assert.match(err, /^ {2}- language tlh: content\/tlh\/words-1\.js is not in the release$/m);
+    assert.match(err, /^ {2}- language tlh: content\/tlh\/phrases-1\.js is not in the release$/m);
+    assert.ok(err.includes(`FAILED: release ${id} failed the outside checks and was rolled back`), err);
+    assert.equal(w.boxLive(), A, "the full release is live again");
+  });
+
+  it("a language with an alphabet deck and words-1.js but no phrases-1.js fails, names phrases-1.js, and is rolled back", () => {
+    const w = S.w;
+    const sha = commitFiles({
+      "src/content/tlh/alphabet-1.js": "window.LB_LESSON = { a: \"tlh\" };\n",
+      "src/content/tlh/words-1.js": "window.LB_LESSON = { w: \"tlh\" };\n",
+    }, "half set");
+    const r = w.run([], { LB_EXPECT_SHA: sha, FAKE_HEADERS: HEADERS });
+    assert.equal(r.code, 1, r.all);
+    const id = builtId(r);
+    const err = r.err.replace(/\r\n/g, "\n");
+    assert.ok(err.includes(`OUTSIDE FAIL for release ${id} (1 problem(s)):`), err);
+    assert.match(err, /^ {2}- language tlh: content\/tlh\/phrases-1\.js is not in the release$/m);
+    assert.ok(err.includes(`FAILED: release ${id} failed the outside checks and was rolled back`), err);
+    assert.equal(w.boxLive(), A, "the full release is live again");
   });
 });

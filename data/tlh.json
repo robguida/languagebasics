@@ -23,7 +23,7 @@
     "ruling": { "id": "IP-0001", "date": "2026-11-14" }
   },
   "notes": [
-    "LB-44: Klingon (tlh), the 5th language. Numbers group only (lessons 1-6); no Alphabet or Words & Phrases groups.",
+    "LB-44: Klingon (tlh), the 5th language. LB-54 adds the Alphabet and Words & Phrases groups next to Numbers (lessons 1-6).",
     "Canon forms only: the number roots and the building rule from The Klingon Dictionary, section 5.2.",
     "Spelling is exact: case is part of the spelling (q vs Q; H, D, S and I are always capitals) and the",
     "straight apostrophe (U+0027) is a letter. Never change case, never swap or strip the apostrophe.",
@@ -301,6 +301,379 @@
             { "id": "lesson-6.018", "prompt": "2,500,000", "answer": "cha''uy' | vaghbIp", "hint": "Chah' 'ooy' vahgh bip" },
             { "id": "lesson-6.019", "prompt": "3,050,000", "answer": "wej'uy' | vaghnetlh", "hint": "Wedj 'ooy' vahgh netl" },
             { "id": "lesson-6.020", "prompt": "5,000,500", "answer": "vagh'uy' | vaghvatlh", "hint": "Vahgh 'ooy' vahgh vahtl" }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Alphabet",
+      "notes": [
+        "LB-54: Klingon Alphabet, mirrors the sq/es Alphabet group. The Latin spelling system (26 letters), not pIqaD.",
+        "The 3 group decks (vowels, consonants, letter groups) are rollup:true; the combined Full set deck is",
+        "rollup:false, as in sq/es, so its cards are not counted twice."
+      ],
+      "lessons": [
+        {
+          "slug": "alphabet-vowels",
+          "label": "Lesson 1 — Vowels",
+          "title": "Klingon (tlhIngan Hol) Alphabet: Vowels",
+          "revealMs": 5000,
+          "rollup": true,
+          "notes": [
+            "tlh / alphabet-vowels — Klingon Alphabet: Vowels (5 letters)",
+            "",
+            "LB-54 alphabet section. INVERSE of the number cards:",
+            "  prompt = the letter, answer = the phonetic SOUND, hint = 3 example words.",
+            "Each hint example is word (Phonetic, gloss); examples are separated by",
+            "the LBHint delimiter (space slash space), NOT the answer field's line separator.",
+            "Every example word is canon (The Klingon Dictionary word lists). Meanings are our own words.",
+            "Case is part of the spelling: the vowel I is always a capital letter."
+          ],
+          "cards": [
+            { "id": "alphabet-vowels.001", "prompt": "a", "answer": "Ah (as in fAther)", "hint": "maj (Mahdj, good) / jagh (Jahgh, enemy) / Qapla' (Kkhahp lah', success)" },
+            { "id": "alphabet-vowels.002", "prompt": "e", "answer": "Eh (as in bEd)", "hint": "Qe' (Kkheh', restaurant) / Qel (Kkhel, doctor) / mev (Mev, stop)" },
+            { "id": "alphabet-vowels.003", "prompt": "I", "answer": "Ih (as in bIt)", "hint": "bIQ (Bikkh, water) / nIH (Nikh, right side) / jIH (Jikh, I or me)" },
+            { "id": "alphabet-vowels.004", "prompt": "o", "answer": "Oh (as in nOte)", "hint": "Hol (Khohl, language) / poS (Pohsh, left side) / Qong (Kkhohng, sleep)" },
+            { "id": "alphabet-vowels.005", "prompt": "u", "answer": "Oo (as in FOOD)", "hint": "Hut (Khoot, nine) / jup (Joop, friend) / nuq (Nook, what)" }
+          ]
+        },
+        {
+          "slug": "alphabet-consonants",
+          "label": "Lesson 2 — Consonants",
+          "title": "Klingon (tlhIngan Hol) Alphabet: Consonants",
+          "revealMs": 5000,
+          "rollup": true,
+          "notes": [
+            "tlh / alphabet-consonants — Klingon Alphabet: Consonants (17 letters, the apostrophe included)",
+            "",
+            "LB-54 alphabet section. Same card shape as alphabet-vowels.",
+            "Case is part of the spelling: q and Q are two different letters (two cards); D, H and S are always capitals.",
+            "The apostrophe (U+0027 only) is a letter: the glottal stop, the catch in uh-oh. Its card prompt is a single '.",
+            "Klingon alphabetical order: b D H j l m n p q Q r S t v w y '"
+          ],
+          "cards": [
+            { "id": "alphabet-consonants.001", "prompt": "b", "answer": "B", "hint": "batlh (Bahtl, honor) / bIQ (Bikkh, water) / bom (Bohm, song)" },
+            { "id": "alphabet-consonants.002", "prompt": "D", "answer": "D (tongue tip further back)", "hint": "Duj (Doodj, ship) / DaH (Dahkh, now) / Doch (Dohch, thing)" },
+            { "id": "alphabet-consonants.003", "prompt": "H", "answer": "Kh (rough, as in BaCH)", "hint": "Hol (Khohl, language) / Hut (Khoot, nine) / HoS (Khohsh, strength)" },
+            { "id": "alphabet-consonants.004", "prompt": "j", "answer": "J (as in JAM)", "hint": "jagh (Jahgh, enemy) / jup (Joop, friend) / jaj (Jahdj, day)" },
+            { "id": "alphabet-consonants.005", "prompt": "l", "answer": "L", "hint": "loS (Lohsh, four) / loD (Lohd, man) / Hol (Khohl, language)" },
+            { "id": "alphabet-consonants.006", "prompt": "m", "answer": "M", "hint": "maj (Mahdj, good) / mev (Mev, stop) / maH (Mahkh, ten)" },
+            { "id": "alphabet-consonants.007", "prompt": "n", "answer": "N", "hint": "nuq (Nook, what) / naDev (Nah dev, here) / nIH (Nikh, right side)" },
+            { "id": "alphabet-consonants.008", "prompt": "p", "answer": "P", "hint": "poS (Pohsh, left side) / pagh (Pahgh, zero) / pong (Pohng, name)" },
+            { "id": "alphabet-consonants.009", "prompt": "q", "answer": "K (far back in the throat)", "hint": "qul (Kool, fire) / qaw (Kow, remember) / nuq (Nook, what)" },
+            { "id": "alphabet-consonants.010", "prompt": "Q", "answer": "Kkh (back K plus a rough kh)", "hint": "Qapla' (Kkhahp lah', success) / Qel (Kkhel, doctor) / QaH (Kkhahkh, help)" },
+            { "id": "alphabet-consonants.011", "prompt": "r", "answer": "R (light trill)", "hint": "ram (Rahm, night) / ra' (Rah', command) / chorgh (Chorgh, eight)" },
+            { "id": "alphabet-consonants.012", "prompt": "S", "answer": "Sh (between s and sh)", "hint": "Soch (Shohch, seven) / Sop (Shohp, eat) / SoH (Shohkh, you)" },
+            { "id": "alphabet-consonants.013", "prompt": "t", "answer": "T", "hint": "tugh (Toogh, soon) / taj (Tahdj, knife) / Hut (Khoot, nine)" },
+            { "id": "alphabet-consonants.014", "prompt": "v", "answer": "V", "hint": "vagh (Vahgh, five) / mev (Mev, stop) / voq (Vohk, trust)" },
+            { "id": "alphabet-consonants.015", "prompt": "w", "answer": "W", "hint": "wa' (Wah', one) / wej (Wedj, three) / waq (Wahk, shoe)" },
+            { "id": "alphabet-consonants.016", "prompt": "y", "answer": "Y (as in YES)", "hint": "yaj (Yahdj, understand) / yuch (Yooch, chocolate) / yIn (Yin, life)" },
+            { "id": "alphabet-consonants.017", "prompt": "'", "answer": "Glottal stop (the catch in uh-oh)", "hint": "wa' (Wah', one) / 'oH ('Ohkh, it) / Qapla' (Kkhahp lah', success)" }
+          ]
+        },
+        {
+          "slug": "alphabet-digraphs",
+          "label": "Lesson 3 — Letter groups",
+          "title": "Klingon (tlhIngan Hol) Alphabet: Letter Groups",
+          "revealMs": 5000,
+          "rollup": true,
+          "notes": [
+            "tlh / alphabet-digraphs — Klingon Alphabet: Letter groups (4)",
+            "",
+            "LB-54 alphabet section. Same card shape as alphabet-vowels.",
+            "ch, gh, ng and tlh are written with 2 or 3 Latin letters, but each one is ONE letter in Klingon.",
+            "They are always lower case."
+          ],
+          "cards": [
+            { "id": "alphabet-digraphs.001", "prompt": "ch", "answer": "Ch (as in CHurch)", "hint": "cha' (Chah', two) / Soch (Shohch, seven) / yuch (Yooch, chocolate)" },
+            { "id": "alphabet-digraphs.002", "prompt": "gh", "answer": "Gh (a gargled, buzzing kh)", "hint": "vagh (Vahgh, five) / jagh (Jahgh, enemy) / ghoS (Ghohsh, approach)" },
+            { "id": "alphabet-digraphs.003", "prompt": "ng", "answer": "Ng (as in siNG; can start a word)", "hint": "pong (Pohng, name) / Qong (Kkhohng, sleep) / ngeD (Nged, easy)" },
+            { "id": "alphabet-digraphs.004", "prompt": "tlh", "answer": "Tl (a t sliding into a breathy l)", "hint": "batlh (Bahtl, honor) / tlhutlh (Tlootl, drink) / vatlh (Vahtl, hundred)" }
+          ]
+        },
+        {
+          "slug": "alphabet-all",
+          "label": "Lesson 4 — Full set (26)",
+          "title": "Klingon (tlhIngan Hol) Alphabet: Full Set",
+          "revealMs": 5000,
+          "rollup": false,
+          "notes": [
+            "tlh / alphabet-all — Klingon Alphabet: Full Set (26 letters)",
+            "",
+            "Built from cardRefs (no copied cards), in Klingon alphabetical order:",
+            "a b ch D e gh H I j l m n ng o p q Q r S t tlh u v w y '",
+            "",
+            "ROLLUP SKIP: rollup:false, as in sq/es (its cards already count once via the 3 group decks)."
+          ],
+          "cardRefs": [
+            "alphabet-vowels.001",
+            "alphabet-consonants.001",
+            "alphabet-digraphs.001",
+            "alphabet-consonants.002",
+            "alphabet-vowels.002",
+            "alphabet-digraphs.002",
+            "alphabet-consonants.003",
+            "alphabet-vowels.003",
+            "alphabet-consonants.004",
+            "alphabet-consonants.005",
+            "alphabet-consonants.006",
+            "alphabet-consonants.007",
+            "alphabet-digraphs.003",
+            "alphabet-vowels.004",
+            "alphabet-consonants.008",
+            "alphabet-consonants.009",
+            "alphabet-consonants.010",
+            "alphabet-consonants.011",
+            "alphabet-consonants.012",
+            "alphabet-consonants.013",
+            "alphabet-digraphs.004",
+            "alphabet-vowels.005",
+            "alphabet-consonants.014",
+            "alphabet-consonants.015",
+            "alphabet-consonants.016",
+            "alphabet-consonants.017"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Words & Phrases",
+      "notes": [
+        "LB-54: Klingon Words & Phrases, same slugs, topics and order as sq/es. Each topic's words deck",
+        "(words-N) comes BEFORE its phrases deck (phrases-N). All rollup:false.",
+        "Faithful to the language, card by card: phrases are canon set phrases from The Klingon Dictionary",
+        "(useful-expressions list) unless the card's note says BUILT (canon words, canon grammar, and what a",
+        "Klingon would actually say). Where a Klingon would not say the English phrase, the card is left out;",
+        "where Klingon has its own expression, the prompt names it with lit. 'literal meaning'. So some decks are",
+        "shorter than the other languages'. There is no please card: Klingon has no word for it.",
+        "Words and phrases answers keep exact case and the straight apostrophe. Phrase answers may end in ? or !."
+      ],
+      "lessons": [
+        {
+          "slug": "words-1",
+          "label": "Lesson 1 — Hello: Words",
+          "title": "Hello: Words",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / words-1 — Klingon Basics: Hello (Words)",
+            "Single-word building blocks for tlh/phrases-1. prompt = English gloss, answer = Klingon word,",
+            "hint = the owner's syllable notation. All canon (The Klingon Dictionary)."
+          ],
+          "cards": [
+            { "id": "words-1.001", "prompt": "Hello (lit. 'What do you want?')", "answer": "nuqneH", "hint": "Nook nekh", "note": "Canon greeting. Klingon has no plain hello; nuqneH is said to someone who comes up to you." },
+            { "id": "words-1.002", "prompt": "what?", "answer": "nuq", "hint": "Nook" },
+            { "id": "words-1.003", "prompt": "want", "answer": "neH", "hint": "Nekh" },
+            { "id": "words-1.004", "prompt": "approach / proceed", "answer": "ghoS", "hint": "Ghohsh" },
+            { "id": "words-1.005", "prompt": "here", "answer": "naDev", "hint": "Nah dev" },
+            { "id": "words-1.006", "prompt": "how?", "answer": "chay'", "hint": "Chai'" }
+          ]
+        },
+        {
+          "slug": "phrases-1",
+          "label": "Lesson 2 — Hello: Phrases",
+          "title": "Klingon (tlhIngan Hol) Basics: Hello",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / phrases-1 — Klingon Basics: Hello",
+            "All 3 are canon set phrases (The Klingon Dictionary, useful-expressions list).",
+            "Left out, because a Klingon would not say them: Good morning / afternoon / evening, How are you?, Hi (casual)."
+          ],
+          "cards": [
+            { "id": "phrases-1.001", "prompt": "Hello (lit. 'What do you want?')", "answer": "nuqneH", "hint": "Nook nekh", "note": "Canon greeting. Klingon has no plain hello; nuqneH is said to someone who comes up to you." },
+            { "id": "phrases-1.002", "prompt": "Come here!", "answer": "HIghoS!", "hint": "Khih ghohsh" },
+            { "id": "phrases-1.003", "prompt": "What's going on?", "answer": "chay'?", "hint": "Chai'", "note": "Canon set phrase: How did this happen? What's going on? Used in place of a casual What's up?" }
+          ]
+        },
+        {
+          "slug": "words-2",
+          "label": "Lesson 3 — Goodbye: Words",
+          "title": "Goodbye: Words",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / words-2 — Klingon Basics: Goodbye (Words)",
+            "Single-word building blocks for tlh/phrases-2. All canon (The Klingon Dictionary)."
+          ],
+          "cards": [
+            { "id": "words-2.001", "prompt": "Goodbye (lit. 'Success!')", "answer": "Qapla'", "hint": "Kkhahp lah'", "note": "Canon. Klingon has no goodbye in the human sense; Qapla' (success) is said at parting." },
+            { "id": "words-2.002", "prompt": "honor", "answer": "batlh", "hint": "Bahtl" },
+            { "id": "words-2.003", "prompt": "remember", "answer": "qaw", "hint": "Kow" },
+            { "id": "words-2.004", "prompt": "Let's go! / Come on!", "answer": "Ha'", "hint": "Khah'" },
+            { "id": "words-2.005", "prompt": "from", "answer": "vo'", "hint": "Voh'" },
+            { "id": "words-2.006", "prompt": "here", "answer": "naDev", "hint": "Nah dev" },
+            { "id": "words-2.007", "prompt": "approach / proceed", "answer": "ghoS", "hint": "Ghohsh" }
+          ]
+        },
+        {
+          "slug": "phrases-2",
+          "label": "Lesson 4 — Goodbye: Phrases",
+          "title": "Klingon (tlhIngan Hol) Basics: Goodbye & Parting",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / phrases-2 — Klingon Basics: Goodbye & Parting",
+            "All 4 are canon set phrases (The Klingon Dictionary, useful-expressions list).",
+            "Left out, because a Klingon would not say them: Good night, See you, See you tomorrow, Welcome, Nice to meet you."
+          ],
+          "cards": [
+            { "id": "phrases-2.001", "prompt": "Goodbye (lit. 'Success!')", "answer": "Qapla'!", "hint": "Kkhahp lah'", "note": "Canon. Klingon has no goodbye in the human sense; Qapla' (success) is said at parting." },
+            { "id": "phrases-2.002", "prompt": "Let's go! / Come on!", "answer": "Ha'!", "hint": "Khah'" },
+            { "id": "phrases-2.003", "prompt": "You will be remembered with honor (a warrior's farewell)", "answer": "batlh Daqawlu'taH", "hint": "Bahtl dah kow loo' tahkh", "note": "Canon set phrase. The words are Okrand's; calling it a warrior's farewell is our framing of when it is said." },
+            { "id": "phrases-2.004", "prompt": "Go away!", "answer": "naDev vo' yIghoS!", "hint": "Nah dev voh' yih ghohsh", "note": "Canon set phrase, literally Proceed from here! Blunt, and very Klingon." }
+          ]
+        },
+        {
+          "slug": "words-3",
+          "label": "Lesson 5 — Courtesy: Words",
+          "title": "Courtesy: Words",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / words-3 — Klingon Basics: Courtesy (Words)",
+            "Single-word building blocks for tlh/phrases-3. All canon (The Klingon Dictionary).",
+            "No please word: Klingon has none."
+          ],
+          "cards": [
+            { "id": "words-3.001", "prompt": "yes", "answer": "HIja'", "hint": "Khih jah'" },
+            { "id": "words-3.002", "prompt": "yes (true)", "answer": "HISlaH", "hint": "Khish lahkh" },
+            { "id": "words-3.003", "prompt": "no", "answer": "ghobe'", "hint": "Ghoh beh'" },
+            { "id": "words-3.004", "prompt": "OK / I will", "answer": "lu'", "hint": "Loo'" },
+            { "id": "words-3.005", "prompt": "No! (I refuse)", "answer": "Qo'", "hint": "Kkhoh'" },
+            { "id": "words-3.006", "prompt": "Good! (pleased)", "answer": "maj", "hint": "Mahdj" },
+            { "id": "words-3.007", "prompt": "be a problem", "answer": "qay'", "hint": "Kai'" },
+            { "id": "words-3.008", "prompt": "disturb", "answer": "Suj", "hint": "Shoodj" },
+            { "id": "words-3.009", "prompt": "be lucky", "answer": "Do'", "hint": "Doh'" },
+            { "id": "words-3.010", "prompt": "understand", "answer": "yaj", "hint": "Yahdj" }
+          ]
+        },
+        {
+          "slug": "phrases-3",
+          "label": "Lesson 6 — Courtesy: Phrases",
+          "title": "Klingon (tlhIngan Hol) Basics: Courtesy Basics",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / phrases-3 — Klingon Basics: Courtesy Basics",
+            "All 8 are canon set phrases (The Klingon Dictionary, useful-expressions list).",
+            "Three are Klingon equivalents of an English courtesy phrase (Thank you, Excuse me, I'm sorry); the prompt gives the literal meaning.",
+            "Left out: Please (no such word) and You're welcome (Klingons do not thank, so there is nothing to answer)."
+          ],
+          "cards": [
+            { "id": "phrases-3.001", "prompt": "Thank you (lit. 'Good!')", "answer": "maj!", "hint": "Mahdj", "note": "Klingons do not say thank you. The Klingon way to take a gift or a favor is maj, Good! (canon: an expression of satisfaction)." },
+            { "id": "phrases-3.002", "prompt": "Well done!", "answer": "majQa'!", "hint": "Mahdj kkhah'" },
+            { "id": "phrases-3.003", "prompt": "No problem!", "answer": "qay'be'!", "hint": "Kai' beh'" },
+            { "id": "phrases-3.004", "prompt": "Excuse me (lit. 'Am I disturbing you?')", "answer": "qaSuj'a'?", "hint": "Kah shoodj 'ah'", "note": "Canon set phrase, used here as the Klingon way to break in on someone. Klingon has no excuse me." },
+            { "id": "phrases-3.005", "prompt": "I'm sorry (lit. 'That is unfortunate.')", "answer": "Do'Ha'", "hint": "Doh' khah'", "note": "Canon set phrase for sympathy. A Klingon does not apologize, so the built jIQoS (I am sorry) is left out." },
+            { "id": "phrases-3.006", "prompt": "I don't understand", "answer": "jIyajbe'", "hint": "Jih yahdj beh'" },
+            { "id": "phrases-3.007", "prompt": "I understand", "answer": "jIyaj", "hint": "Jih yahdj" },
+            { "id": "phrases-3.008", "prompt": "Understood?", "answer": "yaj'a'?", "hint": "Yahdj 'ah'" }
+          ]
+        },
+        {
+          "slug": "words-4",
+          "label": "Lesson 7 — Out & About: Words",
+          "title": "Out & About: Words",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / words-4 — Klingon Basics: Out & About (Words)",
+            "Single-word building blocks for tlh/phrases-4. All canon (The Klingon Dictionary)."
+          ],
+          "cards": [
+            { "id": "words-4.001", "prompt": "where?", "answer": "nuqDaq", "hint": "Nook dahk" },
+            { "id": "words-4.002", "prompt": "bathroom", "answer": "puchpa'", "hint": "Pooch pah'" },
+            { "id": "words-4.003", "prompt": "restaurant", "answer": "Qe'", "hint": "Kkheh'" },
+            { "id": "words-4.004", "prompt": "be good", "answer": "QaQ", "hint": "Kkhahkkh" },
+            { "id": "words-4.005", "prompt": "water", "answer": "bIQ", "hint": "Bikkh" },
+            { "id": "words-4.006", "prompt": "give", "answer": "nob", "hint": "Nohb" },
+            { "id": "words-4.007", "prompt": "eat", "answer": "Sop", "hint": "Shohp" },
+            { "id": "words-4.008", "prompt": "drink", "answer": "tlhutlh", "hint": "Tlootl" },
+            { "id": "words-4.009", "prompt": "that (thing)", "answer": "Dochvetlh", "hint": "Dohch vetl" },
+            { "id": "words-4.010", "prompt": "how much?", "answer": "'ar", "hint": "'Ahr" },
+            { "id": "words-4.011", "prompt": "pay", "answer": "DIl", "hint": "Dil" },
+            { "id": "words-4.012", "prompt": "left (side)", "answer": "poS", "hint": "Pohsh" },
+            { "id": "words-4.013", "prompt": "right (side)", "answer": "nIH", "hint": "Nikh" },
+            { "id": "words-4.014", "prompt": "here", "answer": "naDev", "hint": "Nah dev" },
+            { "id": "words-4.015", "prompt": "Stop! (command)", "answer": "yImev", "hint": "Yih mev" }
+          ]
+        },
+        {
+          "slug": "phrases-4",
+          "label": "Lesson 8 — Out & About: Phrases",
+          "title": "Klingon (tlhIngan Hol) Basics: Out & About",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / phrases-4 — Klingon Basics: Out & About",
+            "7 canon set phrases (The Klingon Dictionary, useful-expressions list) and 1 BUILT phrase (bIQ HInob!).",
+            "Left out: A coffee, please (the coffee word is not confirmed in canon; no please) and The bill, please (no please).",
+            "Spelling traps: puchpa''e' and ba'lu''a' each have a double apostrophe; 'oH starts with one."
+          ],
+          "cards": [
+            { "id": "phrases-4.001", "prompt": "Where is the bathroom?", "answer": "nuqDaq 'oH puchpa''e'?", "hint": "Nook dahk 'ohkh pooch pah' 'eh'" },
+            { "id": "phrases-4.002", "prompt": "Where is a good restaurant?", "answer": "nuqDaq 'oH Qe' QaQ'e'?", "hint": "Nook dahk 'ohkh kkheh' kkhahkkh 'eh'" },
+            { "id": "phrases-4.003", "prompt": "How much do you want for that?", "answer": "Dochvetlh DIlmeH Huch 'ar DaneH?", "hint": "Dohch vetl dil mekh khooch 'ahr dah nekh", "note": "Canon set phrase. It is the Klingon way to ask a price, in place of How much is it?" },
+            { "id": "phrases-4.004", "prompt": "Water, please (lit. 'Give me water!')", "answer": "bIQ HInob!", "hint": "Bikkh khih nohb", "note": "BUILT from canon words (bIQ water, nob give) with the canon command prefix HI- (you, to me). No please in Klingon: a Klingon simply demands." },
+            { "id": "phrases-4.005", "prompt": "I can't eat that.", "answer": "Dochvetlh vISoplaHbe'", "hint": "Dohch vetl vih shohp lahkh beh'" },
+            { "id": "phrases-4.006", "prompt": "I can't drink that.", "answer": "Dochvetlh vItlhutlhlaHbe'", "hint": "Dohch vetl vih tlootl lahkh beh'" },
+            { "id": "phrases-4.007", "prompt": "Is this seat taken?", "answer": "quSDaQ ba'lu''a'?", "hint": "Koosh dahkkh bah' loo' 'ah'" },
+            { "id": "phrases-4.008", "prompt": "Pay now!", "answer": "DaH yIDIl!", "hint": "Dahkh yih dil" }
+          ]
+        },
+        {
+          "slug": "words-5",
+          "label": "Lesson 9 — Help: Words",
+          "title": "Help: Words",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / words-5 — Klingon Basics: Help (Words)",
+            "Single-word building blocks for tlh/phrases-5. All canon (The Klingon Dictionary)."
+          ],
+          "cards": [
+            { "id": "words-5.001", "prompt": "Klingon (a Klingon)", "answer": "tlhIngan", "hint": "Tlih ngahn" },
+            { "id": "words-5.002", "prompt": "language", "answer": "Hol", "hint": "Khohl" },
+            { "id": "words-5.003", "prompt": "speak", "answer": "jatlh", "hint": "Jahtl" },
+            { "id": "words-5.004", "prompt": "help", "answer": "QaH", "hint": "Kkhahkh" },
+            { "id": "words-5.005", "prompt": "doctor", "answer": "Qel", "hint": "Kkhel" },
+            { "id": "words-5.006", "prompt": "demand / require", "answer": "poQ", "hint": "Pohkkh" },
+            { "id": "words-5.007", "prompt": "I / me", "answer": "jIH", "hint": "Jikh" },
+            { "id": "words-5.008", "prompt": "you", "answer": "SoH", "hint": "Shohkh" },
+            { "id": "words-5.009", "prompt": "have a headache", "answer": "wuQ", "hint": "Wookkh" },
+            { "id": "words-5.010", "prompt": "soon", "answer": "tugh", "hint": "Toogh" }
+          ]
+        },
+        {
+          "slug": "phrases-5",
+          "label": "Lesson 10 — Help: Phrases",
+          "title": "Klingon (tlhIngan Hol) Basics: Help & Connecting",
+          "revealMs": 5000,
+          "rollup": false,
+          "recallPrompt": "Read the meaning, say the Klingon out loud, then reveal.",
+          "notes": [
+            "tlh / phrases-5 — Klingon Basics: Help & Connecting",
+            "4 canon set phrases (The Klingon Dictionary, useful-expressions list) and 2 BUILT phrases (QaH vIpoQ, Qel vIpoQ).",
+            "Do you speak English? and I don't speak (language) use canon's own version, which names Klingon.",
+            "Left out: My name is (only built, and the name must come first, which does not work on a card) and Pleased to meet you (a Klingon would not say it)."
+          ],
+          "cards": [
+            { "id": "phrases-5.001", "prompt": "Do you speak Klingon?", "answer": "tlhIngan Hol Dajatlh'a'?", "hint": "Tlih ngahn khohl dah jahtl 'ah'", "note": "Canon set phrase. Swapped in for Do you speak English?, which canon does not give." },
+            { "id": "phrases-5.002", "prompt": "I can't speak Klingon", "answer": "tlhIngan Hol vIjatlhlaHbe'", "hint": "Tlih ngahn khohl vih jahtl lahkh beh'" },
+            { "id": "phrases-5.003", "prompt": "I need help (lit. 'I demand help.')", "answer": "QaH vIpoQ", "hint": "Kkhahkh vih pohkkh", "note": "BUILT from canon words (QaH help, poQ demand or require) with the canon prefix vI- (I, it). A Klingon in trouble demands help; he does not ask." },
+            { "id": "phrases-5.004", "prompt": "I need a doctor (lit. 'I demand a doctor.')", "answer": "Qel vIpoQ", "hint": "Kkhel vih pohkkh", "note": "BUILT from canon words (Qel doctor, poQ demand or require) with the canon prefix vI- (I, it). Same pattern as QaH vIpoQ." },
+            { "id": "phrases-5.005", "prompt": "I have a headache.", "answer": "jIwuQ", "hint": "Jih wookkh" },
+            { "id": "phrases-5.006", "prompt": "Hurry up!", "answer": "tugh!", "hint": "Toogh" }
           ]
         }
       ]

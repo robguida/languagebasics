@@ -198,6 +198,30 @@
           { id: "tlh/lesson-5", label: "Lesson 5 — Big Number Roots", count: 45, rollup: true },
           { id: "tlh/lesson-6", label: "Lesson 6 — Number Builder", count: 20, rollup: true }
         ]
+      },
+      {
+        label: "Alphabet",
+        lessons: [
+          { id: "tlh/alphabet-vowels", label: "Lesson 1 — Vowels", count: 5, rollup: true },
+          { id: "tlh/alphabet-consonants", label: "Lesson 2 — Consonants", count: 17, rollup: true },
+          { id: "tlh/alphabet-digraphs", label: "Lesson 3 — Letter groups", count: 4, rollup: true },
+          { id: "tlh/alphabet-all", label: "Lesson 4 — Full set (26)", count: 26, rollup: false }
+        ]
+      },
+      {
+        label: "Words & Phrases",
+        lessons: [
+          { id: "tlh/words-1", label: "Lesson 1 — Hello: Words", count: 6, rollup: false },
+          { id: "tlh/phrases-1", label: "Lesson 2 — Hello: Phrases", count: 3, rollup: false },
+          { id: "tlh/words-2", label: "Lesson 3 — Goodbye: Words", count: 7, rollup: false },
+          { id: "tlh/phrases-2", label: "Lesson 4 — Goodbye: Phrases", count: 4, rollup: false },
+          { id: "tlh/words-3", label: "Lesson 5 — Courtesy: Words", count: 10, rollup: false },
+          { id: "tlh/phrases-3", label: "Lesson 6 — Courtesy: Phrases", count: 8, rollup: false },
+          { id: "tlh/words-4", label: "Lesson 7 — Out & About: Words", count: 15, rollup: false },
+          { id: "tlh/phrases-4", label: "Lesson 8 — Out & About: Phrases", count: 8, rollup: false },
+          { id: "tlh/words-5", label: "Lesson 9 — Help: Words", count: 10, rollup: false },
+          { id: "tlh/phrases-5", label: "Lesson 10 — Help: Phrases", count: 6, rollup: false }
+        ]
       }
     ]
   });

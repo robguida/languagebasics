@@ -17,8 +17,9 @@
  *  4. The writer re-checks line breaks; rebuild-over and stale delete still work
  *     with notice lines in a file.
  *  5. The real languages are unchanged: natural, no notice lines anywhere.
- *  6. The made-up fixture languages: qaa (owned, notice, hostile text) and qab
- *     (numbers-only, free, empty notice).
+ *  6. The made-up fixture language qaa (owned, notice, hostile text, every
+ *     section). The numbers-only qab is refused by the build (LB-54; tested in
+ *     build-data.test.js).
  * Built-ins only.
  */
 "use strict";
@@ -75,7 +76,9 @@ function doc(code, order, ip) {
 }
 
 const src = (name, d) => ({ name, text: JSON.stringify(d, null, 2) });
-const gen = (d, name) => build.generateFromSources([src(name || "xx.json", d)]);
+// Small one-lesson files: these tests skip the same-sections rule (LB-54; tested in build-data.test.js).
+const LOOSE = { requireSections: false };
+const gen = (d, name) => build.generateFromSources([src(name || "xx.json", d)], LOOSE);
 const errorsOf = (d) => gen(d).errors;
 
 /** The one error that must name exactly this place, or a failure that shows them all. */
@@ -237,7 +240,7 @@ test("ip: one file with many ip errors reports all of them (the check goes on)",
 test("ip: a bad ip block in one file does not stop the next file", () => {
   const bad = doc("aa", 1, { status: "owned" });
   const good = doc("bb", 2, OWNED());
-  const r = build.generateFromSources([src("aa.json", bad), src("bb.json", good)]);
+  const r = build.generateFromSources([src("aa.json", bad), src("bb.json", good)], LOOSE);
   assert.equal(r.failed, 1);
   assert.equal(r.succeeded, 1);
   assert.ok(r.files["src/content/bb/lesson-1.js"], "the good file is still generated");
@@ -406,7 +409,7 @@ test("text guard: every bad notice line is reported, not just the first", () => 
 test("card note: kept on the model, never shown or written; a typo key still fails", () => {
   const d = doc("xx", 1, { status: "natural" });
   d.groups[0].lessons[0].cards[0].note = "NOTE-MARK-ZQ";
-  const p = build.parseSources([src("xx.json", d)]);
+  const p = build.parseSources([src("xx.json", d)], LOOSE);
   assert.deepEqual(p.errors, []);
   assert.equal(p.models[0].groups[0].lessons[0].cards[0].note, "NOTE-MARK-ZQ");
   assert.equal("note" in p.models[0].groups[0].lessons[0].cards[1], false, "a card without a note has no note key");
@@ -488,7 +491,7 @@ test("output: notice lines sit above that language's block in languages.js, and 
 });
 
 test("output: with two languages the notice sits only above the language that has one", () => {
-  const r = build.generateFromSources([src("aa.json", doc("aa", 1, { status: "natural" })), src("bb.json", doc("bb", 2, OWNED()))]);
+  const r = build.generateFromSources([src("aa.json", doc("aa", 1, { status: "natural" })), src("bb.json", doc("bb", 2, OWNED()))], LOOSE);
   assert.deepEqual(r.errors, []);
   const text = r.files["src/content/languages.js"];
   const lines = text.split("\n");
@@ -721,22 +724,19 @@ test("real languages: comment lines only for a language with a notice, exactly i
 const fixtureSources = () => build.readSources(FIXTURE_DIR);
 const fixtureDoc = (name) => JSON.parse(fixtureSources().find((s) => s.name === name).text);
 
-test("fixtures: qaa is owned with a notice, qab is numbers-only and free with an empty notice", () => {
+test("fixtures: qaa is owned with a notice and is the only file in the passing fixture folder", () => {
   const a = fixtureDoc("qaa.json");
   assert.equal(a.formatVersion, 2);
   assert.equal(a.ip.status, "owned");
   assert.ok(a.ip.notice.full.length >= 1 && a.ip.notice.short.length > 0);
-  const b = fixtureDoc("qab.json");
-  assert.equal(b.formatVersion, 2);
-  assert.equal(b.ip.status, "free");
-  assert.deepEqual(b.ip.notice, { full: [], short: "" });
-  assert.deepEqual(b.groups.map((g) => g.label), ["Numbers"], "qab has a single group: a language may have only some lesson groups");
+  // LB-54: the numbers-only qab is a refused case and lives in fixtures/data-refused/.
+  assert.deepEqual(fixtureSources().map((s) => s.name), ["qaa.json"]);
 });
 
 test("fixtures: every fixture file builds with no error", () => {
   const r = build.generate(FIXTURE_DIR);
   assert.deepEqual(r.errors, []);
-  assert.equal(r.succeeded, 2);
+  assert.equal(r.succeeded, 1);
 });
 
 test("fixtures: qaa's notice lines are written after the banner, and above its block in languages.js", () => {
@@ -752,18 +752,7 @@ test("fixtures: qaa's notice lines are written after the banner, and above its b
   assert.ok(m.includes("\n" + above + "\n  window.LB_LANGUAGES.push({\n    code: \"qaa\","), m);
 });
 
-test("fixtures: qab writes no notice and holds no hostile text; only qaa does", () => {
-  const r = build.generate(FIXTURE_DIR);
-  for (const [rel, text] of Object.entries(r.files)) {
-    if (!rel.includes("/qab/")) continue;
-    assert.ok(text.startsWith(BANNER + "window.LB_LESSON = {"), rel);
-  }
-  const m = r.files["src/content/languages.js"];
-  const qabAt = m.indexOf('code: "qab"');
-  assert.ok(qabAt > 0);
-  const before = m.slice(m.lastIndexOf("window.LB_LANGUAGES.push({", qabAt) - 40, qabAt);
-  assert.ok(!/\/\//.test(before), "no comment above qab's block");
-  assert.ok(!fixtureSources().find((s) => s.name === "qab.json").text.includes("</script>"), "qab holds no hostile text");
+test("fixtures: the hostile text is in qaa", () => {
   assert.ok(fixtureSources().find((s) => s.name === "qaa.json").text.includes("</script>"), "the hostile text is in qaa");
 });
 
