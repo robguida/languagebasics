@@ -64,13 +64,11 @@ for (const world of [repoWorld(), fixtureWorld()]) {
 
   test(`${T}D: each language's roots lesson covers 100, 1,000, 10,000 and 1,000,000`, () => {
     const bad = [];
-    // Exempt: a language that is not "natural" (ip status read from the data) AND has
-    // no roots lesson. The made-up fixture languages are like that (qab is numbers-only
-    // with no roots lesson). A non-natural language that does have lesson-5 is still checked.
-    const real = world.data.languages.filter((l) =>
-      !(l.ipStatus !== "natural" && !world.data.byId.has(`${l.code}/${ROOTS_SLUG}`)));
-    assert.ok(real.length >= 4, "the four real languages are present");
-    for (const lang of real) {
+    // No exemption (LB-54): every language has every section, so every language,
+    // made-up fixture languages included, has a roots lesson and is checked.
+    const langs = world.data.languages;
+    assert.ok(langs.length >= 4, "the four real languages are present");
+    for (const lang of langs) {
       const row = world.data.byId.get(`${lang.code}/${ROOTS_SLUG}`);
       if (!row) { bad.push(`${lang.code}: no ${ROOTS_SLUG}`); continue; }
       if (row.parked) bad.push(`${row.id}: roots lesson is parked, so learners cannot reach it`);

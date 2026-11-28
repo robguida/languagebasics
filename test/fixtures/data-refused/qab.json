@@ -14,7 +14,7 @@
     "ruling": { "id": "IP-9998", "date": "2026-11-14" }
   },
   "notes": [
-    "TEST FIXTURE ONLY. Never built into src/. A language may have only some lesson groups: this one has a single Numbers lesson and nothing else."
+    "TEST FIXTURE ONLY. Never built into src/. LB-54: a case the build must REFUSE. It has a single Numbers lesson and nothing else, so the same-sections rule (lessons 1-6, an alphabet deck, words 1-5, phrases 1-5) fails it. It lives outside data-extra/ so the passing fixture world never reads it."
   ],
   "retiredCardIds": [],
   "groups": [

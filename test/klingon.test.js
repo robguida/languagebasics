@@ -60,8 +60,8 @@ const EXPECT = [
   ["words-5", "Words & Phrases", 10], ["phrases-5", "Words & Phrases", 6]
 ];
 
-test("Klingon has exactly its full lesson list live, in three groups, none parked", () => {
-  assert.deepEqual(tlhRows.map((r) => r.slug).sort(), EXPECT.map((e) => e[0]).sort());
+test("Klingon has exactly its full lesson list live, in picker order, in three groups, none parked", () => {
+  assert.deepEqual(tlhRows.map((r) => r.slug), EXPECT.map((e) => e[0]), "the lessons in picker order");
   for (const [slug, group, count] of EXPECT) {
     const r = tlhRows.find((x) => x.slug === slug);
     assert.ok(r, slug + " is live");
@@ -78,7 +78,7 @@ test("Klingon has exactly its full lesson list live, in three groups, none parke
   assert.deepEqual(dir, tlhRows.map((r) => r.file).sort(), "no extra file in src/content/tlh");
   const { languages } = world.loadManifest();
   const live = languages.find((l) => l.code === "tlh").groups.flatMap((g) => g.lessons.map((l) => l.id));
-  assert.deepEqual([...live].sort(), tlhRows.map((r) => r.id).sort(), "the manifest lists the same lessons");
+  assert.deepEqual([...live], tlhRows.map((r) => r.id), "the manifest lists the same lessons, in the same order");
 });
 
 test("every Numbers and Words + Phrases answer uses only Klingon letters, case kept, spaces and the ' | ' split (not Alphabet)", () => {
@@ -212,6 +212,7 @@ test("lesson and card notes in the data (such as the ones on 10,000 and 100,000)
   }
   assert.deepEqual(leaked, []);
 });
+
 test("phrase punctuation: only straight ? ! , ; ? and ! only at the end of a phrase answer", () => {
   const phrases = tlhCards.filter((x) => x.lesson.startsWith("phrases-"));
   assert.ok(phrases.length > 0);

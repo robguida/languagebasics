@@ -22,7 +22,8 @@
   },
   "notes": [
     "TEST FIXTURE ONLY. Never built into src/: the tests generate it in memory, next to the real data/*.json files.",
-    "It proves a 5th language works with no test edits, and that hostile text survives the build exactly.",
+    "It proves a new language works with no test edits, and that hostile text survives the build exactly.",
+    "LB-54: it has every section the real languages have (lessons 1-6, an alphabet deck, words 1-5, phrases 1-5), so the same-sections rule passes it.",
     "qaa is an ISO 639 code reserved for local use, so no real language will take it. order 999 keeps it after any real language."
   ],
   "retiredCardIds": [
@@ -82,6 +83,39 @@
               "hint": "Blop tee"
             }
           ]
+        },
+        {
+          "slug": "lesson-4",
+          "label": "Lesson 4 — 21, 22",
+          "title": "Made-up Numbers: 21, 22",
+          "rollup": true,
+          "cards": [
+            { "id": "lesson-4.001", "prompt": 21, "answer": "blopty blip", "hint": "Blop tee blip" },
+            { "id": "lesson-4.002", "prompt": 22, "answer": "blopty blop", "hint": "Blop tee blop" }
+          ]
+        },
+        {
+          "slug": "lesson-5",
+          "label": "Lesson 5 — Big roots",
+          "title": "Made-up Numbers: big roots",
+          "revealMs": 5000,
+          "rollup": true,
+          "cards": [
+            { "id": "lesson-5.001", "prompt": "100", "answer": "blipdred", "hint": "Blip dred" },
+            { "id": "lesson-5.002", "prompt": "1,000", "answer": "blipsand", "hint": "Blip sand" },
+            { "id": "lesson-5.003", "prompt": "10,000", "answer": "bliptysand", "hint": "Blip tee sand" },
+            { "id": "lesson-5.004", "prompt": "1,000,000", "answer": "blipmil", "hint": "Blip mil" }
+          ]
+        },
+        {
+          "slug": "lesson-6",
+          "label": "Lesson 6 — Builder",
+          "title": "Made-up Numbers: builder",
+          "revealMs": 10000,
+          "rollup": true,
+          "cards": [
+            { "id": "lesson-6.001", "prompt": "101", "answer": "blipdred | blip", "hint": "Blip dred blip" }
+          ]
         }
       ]
     },
@@ -118,6 +152,16 @@
           "cardRefs": [
             "letters-1.002",
             "letters-1.001"
+          ]
+        },
+        {
+          "slug": "alphabet-1",
+          "label": "Alphabet",
+          "title": "Made-up Alphabet",
+          "revealMs": 5000,
+          "rollup": true,
+          "cards": [
+            { "id": "alphabet-1.001", "prompt": "Il", "answer": "eye ell", "hint": "Eye ell" }
           ]
         }
       ]
@@ -166,7 +210,25 @@
               "hint": "emoji 😀, é, بلا"
             }
           ]
-        }
+        },
+        { "slug": "phrases-1", "label": "Phrases 1", "title": "Made-up Phrases 1", "rollup": false,
+          "cards": [{ "id": "phrases-1.001", "prompt": "Hello", "answer": "blip blop", "hint": "Blip blop" }] },
+        { "slug": "words-2", "label": "Words 2", "title": "Made-up Words 2", "rollup": false,
+          "cards": [{ "id": "words-2.001", "prompt": "Cat", "answer": "mip", "hint": "Mip" }] },
+        { "slug": "phrases-2", "label": "Phrases 2", "title": "Made-up Phrases 2", "rollup": false,
+          "cards": [{ "id": "phrases-2.001", "prompt": "Goodbye", "answer": "blop blip", "hint": "Blop blip" }] },
+        { "slug": "words-3", "label": "Words 3", "title": "Made-up Words 3", "rollup": false,
+          "cards": [{ "id": "words-3.001", "prompt": "Dog", "answer": "mop", "hint": "Mop" }] },
+        { "slug": "phrases-3", "label": "Phrases 3", "title": "Made-up Phrases 3", "rollup": false,
+          "cards": [{ "id": "phrases-3.001", "prompt": "Thanks", "answer": "blup", "hint": "Bloop" }] },
+        { "slug": "words-4", "label": "Words 4", "title": "Made-up Words 4", "rollup": false,
+          "cards": [{ "id": "words-4.001", "prompt": "Sun", "answer": "mup", "hint": "Moop" }] },
+        { "slug": "phrases-4", "label": "Phrases 4", "title": "Made-up Phrases 4", "rollup": false,
+          "cards": [{ "id": "phrases-4.001", "prompt": "Yes", "answer": "blipblip", "hint": "Blip blip" }] },
+        { "slug": "words-5", "label": "Words 5", "title": "Made-up Words 5", "rollup": false,
+          "cards": [{ "id": "words-5.001", "prompt": "Moon", "answer": "mep", "hint": "Mep" }] },
+        { "slug": "phrases-5", "label": "Phrases 5", "title": "Made-up Phrases 5", "rollup": false,
+          "cards": [{ "id": "phrases-5.001", "prompt": "No", "answer": "blopblop", "hint": "Blop blop" }] }
       ]
     }
   ]

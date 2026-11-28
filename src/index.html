@@ -318,6 +318,9 @@
         }
         var answerEl = document.getElementById("word");
         if (answerEl && activeCode === "tlh") answerEl.setAttribute("lang", "tlh");
+        // LB-54: on a Klingon alphabet deck the prompt (#number) shows the letter, so it is tagged too.
+        var promptEl = document.getElementById("number");
+        if (promptEl && activeCode === "tlh" && /^tlh\/alphabet-/.test(lesson)) promptEl.setAttribute("lang", "tlh");
       }
 
       // Load the active lesson's data file synchronously, then the engine.

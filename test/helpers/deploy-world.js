@@ -43,6 +43,7 @@ for (const l of ["sq", "es", "ja", "bn"]) {
   DECKS[`src/content/${l}/lesson-1.js`] = `window.LB_LESSON = { l: "${l}" };\n`;
   DECKS[`src/content/${l}/alphabet-1.js`] = `window.LB_LESSON = { a: "${l}" };\n`;
   DECKS[`src/content/${l}/words-1.js`] = `window.LB_LESSON = { w: "${l}" };\n`;
+  DECKS[`src/content/${l}/phrases-1.js`] = `window.LB_LESSON = { p: "${l}" };\n`;
 }
 
 /* The kit's own header baseline, in bash form, for FAKE_HEADERS (a passing outside check). */
