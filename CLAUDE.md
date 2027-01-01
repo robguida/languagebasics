@@ -10,6 +10,7 @@ LanguageBasics is a hobby **language flashcard web app**. RandBMedia-owned (Rob'
 
 - **Live at:** `https://bengusa.pro/languagebasics/` (on bengusa.pro's Lightsail box). For the old address, see "Old host" under Deploy.
 - **5 languages:** Albanian (`sq`, Tosk), Spanish (`es`), Japanese (`ja`), Bengali (`bn`) and Klingon (`tlh`). Every language has the same sections (LB-54): number lessons 1 to 6, an Alphabet / script section, and Words 1 to 5 + Phrases 1 to 5 decks. The build refuses a language that lacks any (see "Adding a language").
+- **Albanian also has a Verbs section (LB-62):** 4 decks of 12, 8, 12 and 8 cards, plus a mixed deck of 24. The owner allowed this exception for verbs only. The same-sections rule still stands.
 - **Klingon (`tlh`, LB-44, LB-54) has every section.** Numbers lessons 1 to 6 (11, 9, 8, 80, 45 and 20 cards), Alphabet (4 decks: vowels 5, consonants 17, letter groups 4, all 26), Words 1 to 5 (6, 7, 10, 15 and 10 cards) and Phrases 1 to 5 (3, 4, 8, 8 and 6 cards). Some decks are smaller than in the other languages because only real Klingon is used. The linguist owns every Klingon form, hint and the notice text. See "Klingon (LB-44)".
 - **Live number lessons (each language):**
   1. Lesson 1 — Numbers 0–10 (11 cards)
@@ -55,6 +56,7 @@ src/
     languages.js          # GENERATED manifest: every language + live lesson (id, count, rollup)
     sq/ es/ ja/ bn/ tlh/  # GENERATED per-language lesson files (window.LB_LESSON):
                           #   lesson-1..4, alphabet-*, words-1..5, phrases-1..5
+                          #   (sq only, LB-62: verbs-*)
 data/                     # LB-41: lesson data, one JSON file per language — edit HERE. NOT served
   sq.json es.json ja.json bn.json tlh.json
 scripts/                  # dev tools, NOT served
@@ -72,6 +74,8 @@ test/                     # node --test suite (NOT served)
                           #   a unit test for the prompt fit (fitPrompt)
   ...                     # engine, manifest, game, progress, streak, counter,
                           # test-mode, score-integration, etc.
+  verbs.test.js           # LB-62: verb deck counts, the mixed deck, prompts up to 30 characters and
+                          #   not repeated in a deck, hints filled in with no " / "
   helpers/load-lesson.js  # vm sandbox loader (src/content or parked/content)
   helpers/load-data.js    # LB-42: reads data/*.json with the build's own parser
   lb56-card-ids.test.js   # LB-56: every generated card carries its id; the engine's id pattern matches the build's
@@ -102,7 +106,7 @@ package.json              # name, test / build:data / check:data scripts — no 
   2. **When both exist, the id record wins.** Times are not compared.
   3. **One-time copy:** when a lesson opens (only when testing is on, and the deck is not empty), old prompt-keyed marks are copied into `ids`. It copies only what is missing, never overwrites, and writes only if it copied something. With empty storage, or testing off, nothing is written.
   4. **The storage key and its version do not change. Never bump the version** (an older release would read the progress as empty and wipe it). No new top-level key either.
-  5. Marks stay per lesson. The combined alphabet deck keeps its own marks, apart from the decks its cards come from.
+  5. Marks stay per lesson. The combined alphabet deck keeps its own marks, apart from the decks its cards come from. The mixed verb deck (`verbs-all`) does the same.
   6. **Rewording rule:** once the card-id progress release (LB-56) is live, a card's prompt may be reworded, and learners who have opened that lesson since then keep their marks. One limit: a learner who has not opened that lesson since this release went live still has the mark saved under the old wording, so rewording that card loses their mark for it. Leave time after the release before rewording. Two more limits stay: never reword a prompt to a text that another card in the same lesson ever had (that would swap marks), and shipped number prompts stay frozen. Until the card-id progress release is live, Klingon Words and Phrases prompts stay frozen, as do all other shipped prompts.
 - **Retired in LB-36:** `mastery.js`, `leitner.js`, the quiz-count setting, speed levels, the overall rollup and the Test mode switch.
 - **To turn testing off:** change `testing: true` to `testing: false` in `src/features.js`. The testing markup (tagged `data-feature="testing"`) is then removed from the page, and nothing is recorded. Saved progress stays and comes back when it is turned on again.
@@ -160,7 +164,7 @@ package.json              # name, test / build:data / check:data scripts — no 
 4. **Text guard** on notice lines and card notes: refused are control characters (TAB, CR and LF included), hidden formatting characters (text-direction controls, zero-width characters including ZWJ and ZWNJ, BOM), lone surrogates, unassigned code points, line and paragraph separators, `*/` and `<`; the text must be in NFC form and a string. Notice text (full lines and short) also refuses Private Use characters, invisible filler characters (Hangul fillers, the braille blank, non-ASCII spaces), blank text (spaces only), and text with no letter or number in it. A blank card note is refused too. Lengths count code points. The guard covers notice and note text only. Do not widen it to titles, answers, hints or names without a ticket (Bengali needs ZWJ and ZWNJ there).
 5. A language marked free only never goes in anything that is sold.
 
-**Same sections in every language (LB-54).** Every language file must have lesson-1 to lesson-6, words-1 to words-5, phrases-1 to phrases-5 and at least one `alphabet-*` lesson. A parked lesson counts. A file missing any is refused: the error names what is missing, it is listed with the other errors, and nothing is written. Deck sizes may differ by language. The lesson-5 exemption is gone.
+**Same sections in every language (LB-54).** Every language file must have lesson-1 to lesson-6, words-1 to words-5, phrases-1 to phrases-5 and at least one `alphabet-*` lesson. A parked lesson counts. Only missing sections are refused, so an extra one passes (Albanian's Verbs). A file missing any is refused: the error names what is missing, it is listed with the other errors, and nothing is written. Deck sizes may differ by language. The lesson-5 exemption is gone.
 
 **Made-up test languages.** The tests build them in memory, next to the real data, and they never ship. `qaa` (status `owned`, a 3-line notice and a ruling, all sections; `test/fixtures/data-extra/qaa.json`) must pass. `qab` (Numbers only, `free`, empty notice; `test/fixtures/data-refused/qab.json`) must be refused, with each missing section named.
 
@@ -188,8 +192,8 @@ package.json              # name, test / build:data / check:data scripts — no 
 - `order` is a unique positive number and sets the language order. `defaultLesson` must be a live (not parked) lesson. `rollup` is required (true/false). `revealMs`, `recallPrompt`, `parked` and `notes` are optional.
 - On each card, `id`, `prompt`, `answer` and `hint` are required. The build accepts any string as `hint`, even `""`, but the tests require a non-empty hint on every card. `audio` is optional.
 - **`formatVersion` is 2 (LB-43).** A version 1 file is refused, and the error says how to move it up. Every language file has an `ip` block (see "The `ip` block" below).
-- Every language has the same sections (see "Same sections in every language"). A language may not drop a group. Each language keeps its own deck sizes and topic labels.
-- Each lesson has exactly one of `cards` or `cardRefs`. The combined alphabet decks (`alphabet-all`) use `cardRefs`: a list of card ids from the other alphabet decks, so their cards are never copied.
+- Every language has the same sections (see "Same sections in every language"). A language may not drop a group. Each language keeps its own deck sizes and topic labels. The one extra group is Albanian's Verbs (LB-62).
+- Each lesson has exactly one of `cards` or `cardRefs`. The combined alphabet decks (`alphabet-all`) use `cardRefs`: a list of card ids from the other alphabet decks, so their cards are never copied. Albanian's `verbs-all` works the same way: it points at the 24 cards of `verbs-am-have` and `verbs-want-was`.
 - **Card `id`** (LB-56: the build writes it as the first field of every generated card line; a `cardRefs` deck card carries its source card's id; `languages.js` holds no ids): `<slug>.<NNN>`, NNN = the card's place when the data was converted, padded to 3 digits. It is never taken from the card text and is frozen: rewording or moving a card keeps its id. A new card gets the highest NNN used for that slug (counting retired ids) + 1. A deleted card's id goes into `retiredCardIds` and is never reused. Ids are opaque labels (the slug plus a number) and carry no content.
 - `notes` hold the comments that used to sit in the `.js` files. They are never written to `src/`.
 - After editing, run `npm run build:data`. If any data file has an error, the build lists every error with its file and place and writes nothing.
@@ -200,7 +204,7 @@ Each generated lesson file assigns one global and pushes one registry entry:
 window.LB_LESSON = {
   id: "sq/lesson-1",                 // string, matches the ?lesson= value
   title: "Albanian Tosk Numbers: 0–10",
-  revealMs: 5000,                    // optional; engine default 5000 (lesson 6 = 10000)
+  revealMs: 5000,                    // optional; engine default 5000 (lesson 6 = 10000, verb sentence decks = 8000)
   // recallPrompt: "...",            // reserved: accepted, never read or shown today
   cards: [
     { id: "lesson-1.001", prompt: 0, answer: "zero", hint: "Zeh rō", audio: "" },
@@ -224,7 +228,7 @@ window.LB_LESSON = {
 
 \* The engine treats `hint`/`audio` as optional, but the **current dataset fills `hint` on every card** and the schema test enforces non-empty hints app-wide (including the parked lessons).
 
-**Multi-part answers:** `sq/lesson-2` and every Japanese (`ja`) and Bengali (`bn`) numbers, words and phrases deck use `" | "` as a line separator, as do lesson 6 in all 5 languages and lesson 5 in `ja` and `bn` (Klingon lesson 5 does not use it); the engine renders it as `<br>`. The engine also auto-shrinks the font for long answers so they fit the card. For big-number prompts, `fitPrompt` in `src/engine.js` (LB-45) shrinks the prompt to fit the card width on one line, so a number never splits in the middle.
+**Multi-part answers:** `sq/lesson-2` and every Japanese (`ja`) and Bengali (`bn`) numbers, words and phrases deck use `" | "` as a line separator, as do lesson 6 in all 5 languages and lesson 5 in `ja` and `bn` (Klingon lesson 5 does not use it). `sq/verbs-am-have`, `sq/verbs-want-was` and `sq/verbs-all` use it on the he/she cards. The engine renders it as `<br>`. The engine also auto-shrinks the font for long answers so they fit the card. For big-number prompts, `fitPrompt` in `src/engine.js` (LB-45) shrinks the prompt to fit the card width on one line, so a number never splits in the middle.
 
 ---
 
