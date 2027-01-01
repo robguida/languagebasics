@@ -1,6 +1,6 @@
 # LanguageBasics — requirements (plain English)
 
-Last updated: 2026-11-28 (LB-56). Update this file whenever a requirement changes.
+Last updated: 2027-01-01 (LB-62). Update this file whenever a requirement changes.
 This file describes what is true on the current branch. For code layout and commands, see `CLAUDE.md`.
 
 ## 1. What the app is
@@ -28,6 +28,21 @@ This file describes what is true on the current branch. For code layout and comm
    5. Klingon is Latin letters only. There is no Klingon script.
    6. Klingon is a free app only. It never goes in anything that is sold.
    7. To switch Klingon off, remove its data file (`data/tlh.json`), run the build, then the tests. The build deletes the generated Klingon files and its picker row (the empty `src/content/tlh/` folder may stay). The Klingon test file skips itself, with a stated reason. Once Klingon has shipped, taking its lines out of the two fixture files of shipped lesson ids and card id marks needs the owner's go. That is the one exception to "never lower or remove a line".
+7. Albanian also has a Verbs section (LB-62): am, have, want and was. It is last in the Albanian lesson list.
+   1. The five decks:
+
+      | Deck | Name in the list | Cards | Reveal time |
+      |---|---|---|---|
+      | `verbs-am-have` | Lesson 1 — Am & Have | 12 | 5 seconds |
+      | `verbs-am-have-sentences` | Lesson 2 — Am & Have: Sentences | 8 | 8 seconds |
+      | `verbs-want-was` | Lesson 3 — Want & Was | 12 | 5 seconds |
+      | `verbs-want-was-sentences` | Lesson 4 — Want & Was: Sentences | 8 | 8 seconds |
+      | `verbs-all` | Lesson 5 — All verbs mixed (24) | 24 (the cards of lessons 1 and 3) | 5 seconds |
+
+   2. "(casual)" means talking to one person you know well. "(formal/group)" means being polite, or talking to more than one person.
+   3. He and she share one card. The answer shows on two lines.
+   4. Sentences leave out the pronoun, because Albanian normally does. The he and she sentences keep it.
+   5. Only Albanian has this section. It is the owner's exception for verbs only. The rule that all languages have the same sections still stands for everything else.
 
 ## 3. Number prompts
 1. Every language shows numbers the same way: Western comma strings, such as "1,250,000".
@@ -53,7 +68,7 @@ This file describes what is true on the current branch. For code layout and comm
 2. Each saved mark is kept twice: once under the card's id, and once under its prompt text. An older release of the app reads the prompt copy, so going back to it loses no marks.
 3. When both copies exist, the id copy is used.
 4. The first time you open a lesson, marks saved before this change are copied under their card ids. Nothing is changed or removed, and nothing is saved if there was nothing to copy. With score mode off, nothing is saved either.
-5. The combined alphabet deck keeps its own marks, apart from the decks its cards come from.
+5. The combined alphabet deck keeps its own marks, apart from the decks its cards come from. The mixed verb deck does the same.
 6. The storage key and its version do not change.
 7. Rewording rule: a non-number prompt may be reworded once this release is live. One limit: a learner who has not opened that lesson since this release went live still has the mark saved under the old wording, so rewording that card loses their mark for it. Leave time after the release before rewording. Never reword a prompt to a text that another card in the same lesson ever had. Number prompts stay frozen (section 3). Until this release is live, Klingon Words and Phrases prompts stay frozen too.
 
@@ -74,12 +89,12 @@ This file describes what is true on the current branch. For code layout and comm
 ## 7. Lesson data format
 1. Each language is one JSON file in `data/`. This is the only place lesson content is edited.
 2. A build step writes the files the browser loads. The build and the tests must both pass before a deploy.
-3. Every card has a stable id that never changes, even when the card is reworded or moved. A deleted card's id is retired and never reused. Since LB-56 the build writes the id first on every generated card line. A combined alphabet deck card carries the id of the card it comes from. Ids are opaque labels with no content, and the picker list (`languages.js`) holds none.
+3. Every card has a stable id that never changes, even when the card is reworded or moved. A deleted card's id is retired and never reused. Since LB-56 the build writes the id first on every generated card line. A card in a combined alphabet deck or the mixed verb deck carries the id of the card it comes from. Ids are opaque labels with no content, and the picker list (`languages.js`) holds none.
 4. A language needs no code change and no test change to be added. One new JSON file is enough.
 5. Lesson ids that have shipped cannot be removed, renamed or reordered.
 6. Language content is owned by the language review. Engineers apply it and do not change it.
 7. The data format is version 2 (`formatVersion` is 2). A version 1 file is refused, and the error says how to move it up.
-8. Every language must have the same sections (LB-54): lessons 1 to 6, at least one alphabet deck, words 1 to 5 and phrases 1 to 5. A parked lesson counts. A file missing any is refused, the error names what is missing, and nothing is written.
+8. Every language must have the same sections (LB-54): lessons 1 to 6, at least one alphabet deck, words 1 to 5 and phrases 1 to 5. A parked lesson counts. A file missing any is refused, the error names what is missing, and nothing is written. Only a missing section is refused. An extra one, like Albanian's Verbs, is allowed.
 9. The release tool's outside check also needs every language to serve lesson 1, an alphabet deck, words 1 and phrases 1. A numbers-only language fails it.
 
 ### 7a. The `ip` block (every language file)
@@ -138,7 +153,7 @@ This file describes what is true on the current branch. For code layout and comm
 
 ## 9. Not done yet / known gaps
 1. Bengali stacked answer lines sit tight together. Left as is by the owner's choice.
-2. The timer slider shows 5 seconds on Lesson 6, which really runs 10 seconds. Left as is by the owner's choice.
+2. The timer slider shows 5 seconds on Lesson 6, which really runs 10 seconds. Left as is by the owner's choice. It also shows 5 seconds on the two Albanian verb sentence decks, which really run 8.
 3. A very long answer can push the buttons down on a small phone. Left as is by the owner's choice.
 4. (Done by LB-56: progress is now saved by card id, see section 4a.)
 5. More made-up languages are planned (see section 7d). A second script is not needed yet.

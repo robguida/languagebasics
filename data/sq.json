@@ -789,6 +789,141 @@
           ]
         }
       ]
+    },
+    {
+      "label": "Verbs",
+      "notes": [
+        "Albanian verbs: am, have, want and was. Albanian Tosk only, from the",
+        "project's linguistics review, applied verbatim."
+      ],
+      "lessons": [
+        {
+          "slug": "verbs-am-have",
+          "label": "Lesson 1 — Am & Have",
+          "title": "Albanian Tosk Verbs: Am & Have",
+          "revealMs": 5000,
+          "rollup": false,
+          "notes": [
+            "sq / verbs-am-have — the present forms of am and have.",
+            "He and she share one card; the answer shows on two lines."
+          ],
+          "cards": [
+            { "id": "verbs-am-have.001", "prompt": "I am", "answer": "unë jam", "hint": "Oo nuh yahm" },
+            { "id": "verbs-am-have.002", "prompt": "you are (casual)", "answer": "ti je", "hint": "Tee yeh" },
+            { "id": "verbs-am-have.003", "prompt": "he or she is", "answer": "ai është | ajo është", "hint": "Ah ee usht, ah yoh usht" },
+            { "id": "verbs-am-have.004", "prompt": "we are", "answer": "ne jemi", "hint": "Neh yeh mee" },
+            { "id": "verbs-am-have.005", "prompt": "you are (formal/group)", "answer": "ju jeni", "hint": "Yoo yeh nee" },
+            { "id": "verbs-am-have.006", "prompt": "they are", "answer": "ata janë", "hint": "Ah tah yahn" },
+            { "id": "verbs-am-have.007", "prompt": "I have", "answer": "unë kam", "hint": "Oo nuh kahm" },
+            { "id": "verbs-am-have.008", "prompt": "you have (casual)", "answer": "ti ke", "hint": "Tee keh" },
+            { "id": "verbs-am-have.009", "prompt": "he or she has", "answer": "ai ka | ajo ka", "hint": "Ah ee kah, ah yoh kah" },
+            { "id": "verbs-am-have.010", "prompt": "we have", "answer": "ne kemi", "hint": "Neh keh mee" },
+            { "id": "verbs-am-have.011", "prompt": "you have (formal/group)", "answer": "ju keni", "hint": "Yoo keh nee" },
+            { "id": "verbs-am-have.012", "prompt": "they have", "answer": "ata kanë", "hint": "Ah tah kahn" }
+          ]
+        },
+        {
+          "slug": "verbs-am-have-sentences",
+          "label": "Lesson 2 — Am & Have: Sentences",
+          "title": "Albanian Tosk Verbs: Am & Have Sentences",
+          "revealMs": 8000,
+          "rollup": false,
+          "notes": [
+            "sq / verbs-am-have-sentences — short sentences with am and have."
+          ],
+          "cards": [
+            { "id": "verbs-am-have-sentences.001", "prompt": "I am fine", "answer": "Jam mirë", "hint": "Yahm meer" },
+            { "id": "verbs-am-have-sentences.002", "prompt": "You are here (casual)", "answer": "Je këtu", "hint": "Yeh kuh too" },
+            { "id": "verbs-am-have-sentences.003", "prompt": "He is at home", "answer": "Ai është në shtëpi", "hint": "Ah ee usht nuh shtuh pee" },
+            { "id": "verbs-am-have-sentences.004", "prompt": "We are in Albania", "answer": "Jemi në Shqipëri", "hint": "Yeh mee nuh shchee puh ree" },
+            { "id": "verbs-am-have-sentences.005", "prompt": "I have a question", "answer": "Kam një pyetje", "hint": "Kahm nyu poo et yeh" },
+            { "id": "verbs-am-have-sentences.006", "prompt": "She has a house", "answer": "Ajo ka një shtëpi", "hint": "Ah yoh kah nyu shtuh pee" },
+            { "id": "verbs-am-have-sentences.007", "prompt": "We have a room", "answer": "Kemi një dhomë", "hint": "Keh mee nyu thohm" },
+            { "id": "verbs-am-have-sentences.008", "prompt": "They have water", "answer": "Kanë ujë", "hint": "Kahn oo yuh" }
+          ]
+        },
+        {
+          "slug": "verbs-want-was",
+          "label": "Lesson 3 — Want & Was",
+          "title": "Albanian Tosk Verbs: Want & Was",
+          "revealMs": 5000,
+          "rollup": false,
+          "notes": [
+            "sq / verbs-want-was — the forms of want and was.",
+            "He and she share one card; the answer shows on two lines."
+          ],
+          "cards": [
+            { "id": "verbs-want-was.001", "prompt": "I want", "answer": "unë dua", "hint": "Oo nuh doo ah" },
+            { "id": "verbs-want-was.002", "prompt": "you want (casual)", "answer": "ti do", "hint": "Tee doh" },
+            { "id": "verbs-want-was.003", "prompt": "he or she wants", "answer": "ai do | ajo do", "hint": "Ah ee doh, ah yoh doh" },
+            { "id": "verbs-want-was.004", "prompt": "we want", "answer": "ne duam", "hint": "Neh doo ahm" },
+            { "id": "verbs-want-was.005", "prompt": "you want (formal/group)", "answer": "ju doni", "hint": "Yoo doh nee" },
+            { "id": "verbs-want-was.006", "prompt": "they want", "answer": "ata duan", "hint": "Ah tah doo ahn" },
+            { "id": "verbs-want-was.007", "prompt": "I was", "answer": "unë isha", "hint": "Oo nuh ee shah" },
+            { "id": "verbs-want-was.008", "prompt": "you were (casual)", "answer": "ti ishe", "hint": "Tee ee sheh" },
+            { "id": "verbs-want-was.009", "prompt": "he or she was", "answer": "ai ishte | ajo ishte", "hint": "Ah ee eesh teh, ah yoh eesh teh" },
+            { "id": "verbs-want-was.010", "prompt": "we were", "answer": "ne ishim", "hint": "Neh ee sheem" },
+            { "id": "verbs-want-was.011", "prompt": "you were (formal/group)", "answer": "ju ishit", "hint": "Yoo ee sheet" },
+            { "id": "verbs-want-was.012", "prompt": "they were", "answer": "ata ishin", "hint": "Ah tah ee sheen" }
+          ]
+        },
+        {
+          "slug": "verbs-want-was-sentences",
+          "label": "Lesson 4 — Want & Was: Sentences",
+          "title": "Albanian Tosk Verbs: Want & Was Sentences",
+          "revealMs": 8000,
+          "rollup": false,
+          "notes": [
+            "sq / verbs-want-was-sentences — short sentences with want and was."
+          ],
+          "cards": [
+            { "id": "verbs-want-was-sentences.001", "prompt": "I want a coffee", "answer": "Dua një kafe", "hint": "Doo ah nyu kah feh" },
+            { "id": "verbs-want-was-sentences.002", "prompt": "You want water (formal/group)", "answer": "Doni ujë", "hint": "Doh nee oo yuh" },
+            { "id": "verbs-want-was-sentences.003", "prompt": "She wants tea", "answer": "Ajo do çaj", "hint": "Ah yoh doh chai" },
+            { "id": "verbs-want-was-sentences.004", "prompt": "We want the bill", "answer": "Duam faturën", "hint": "Doo ahm fah too run" },
+            { "id": "verbs-want-was-sentences.005", "prompt": "I was at home", "answer": "Isha në shtëpi", "hint": "Ee shah nuh shtuh pee" },
+            { "id": "verbs-want-was-sentences.006", "prompt": "You were here (casual)", "answer": "Ishe këtu", "hint": "Ee sheh kuh too" },
+            { "id": "verbs-want-was-sentences.007", "prompt": "She was in Albania", "answer": "Ajo ishte në Shqipëri", "hint": "Ah yoh eesh teh nuh shchee puh ree" },
+            { "id": "verbs-want-was-sentences.008", "prompt": "They were at the hotel", "answer": "Ishin në hotel", "hint": "Ee sheen nuh hoh tel" }
+          ]
+        },
+        {
+          "slug": "verbs-all",
+          "label": "Lesson 5 — All verbs mixed (24)",
+          "title": "Albanian Tosk Verbs: All Verbs Mixed",
+          "revealMs": 5000,
+          "rollup": false,
+          "notes": [
+            "sq / verbs-all — the 24 form cards of verbs-am-have and verbs-want-was."
+          ],
+          "cardRefs": [
+            "verbs-am-have.001",
+            "verbs-am-have.002",
+            "verbs-am-have.003",
+            "verbs-am-have.004",
+            "verbs-am-have.005",
+            "verbs-am-have.006",
+            "verbs-am-have.007",
+            "verbs-am-have.008",
+            "verbs-am-have.009",
+            "verbs-am-have.010",
+            "verbs-am-have.011",
+            "verbs-am-have.012",
+            "verbs-want-was.001",
+            "verbs-want-was.002",
+            "verbs-want-was.003",
+            "verbs-want-was.004",
+            "verbs-want-was.005",
+            "verbs-want-was.006",
+            "verbs-want-was.007",
+            "verbs-want-was.008",
+            "verbs-want-was.009",
+            "verbs-want-was.010",
+            "verbs-want-was.011",
+            "verbs-want-was.012"
+          ]
+        }
+      ]
     }
   ]
 }

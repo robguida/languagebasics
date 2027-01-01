@@ -44,6 +44,16 @@
           { id: "sq/words-5", label: "Lesson 9 — Help: Words", count: 17, rollup: false },
           { id: "sq/phrases-5", label: "Lesson 10 — Help: Phrases", count: 6, rollup: false }
         ]
+      },
+      {
+        label: "Verbs",
+        lessons: [
+          { id: "sq/verbs-am-have", label: "Lesson 1 — Am & Have", count: 12, rollup: false },
+          { id: "sq/verbs-am-have-sentences", label: "Lesson 2 — Am & Have: Sentences", count: 8, rollup: false },
+          { id: "sq/verbs-want-was", label: "Lesson 3 — Want & Was", count: 12, rollup: false },
+          { id: "sq/verbs-want-was-sentences", label: "Lesson 4 — Want & Was: Sentences", count: 8, rollup: false },
+          { id: "sq/verbs-all", label: "Lesson 5 — All verbs mixed (24)", count: 24, rollup: false }
+        ]
       }
     ]
   });
