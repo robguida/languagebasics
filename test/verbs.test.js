@@ -6,8 +6,7 @@
  * What it checks:
  *   1. Card counts per deck (12, 8, 12, 8, 24) and the reveal times.
  *   2. verbs-all holds exactly the 24 form cards, by id, in order.
- *   3. Prompts fit on one line (30 characters at most) and never repeat inside
- *      a deck.
+ *   3. Prompts are 30 characters at most and never repeat inside a deck.
  *   4. Every hint is filled in and holds no engine separator.
  *   5. rollup:false on BOTH the LB_LESSON object and the LB_LESSONS entry.
  *   6. The "Verbs" group comes last in the Albanian lesson list.
