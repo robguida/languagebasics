@@ -80,6 +80,7 @@ test/                     # node --test suite (NOT served)
   helpers/load-data.js    # LB-42: reads data/*.json with the build's own parser
   lb56-card-ids.test.js   # LB-56: every generated card carries its id; the engine's id pattern matches the build's
   lb56-progress-by-id.test.js  # LB-56: progress by card id, the one-time copy, going back a release; the game and progress id patterns match the build's
+  lb64-reset.test.js      # LB-64: the reset button: only the three keys go, Cancel erases nothing, failure never reads as success
   fixtures/progress-lb36.js.txt  # LB-56: a frozen copy of the older progress code, used to test going back a release.
                           #   It must stay .txt: every .js file under test/ runs as a test
   fixtures/shipped-lesson-ids.json  # lesson ids that have shipped (see "Adding a language")
@@ -110,6 +111,17 @@ package.json              # name, test / build:data / check:data scripts — no 
   6. **Rewording rule:** once the card-id progress release (LB-56) is live, a card's prompt may be reworded, and learners who have opened that lesson since then keep their marks. One limit: a learner who has not opened that lesson since this release went live still has the mark saved under the old wording, so rewording that card loses their mark for it. Leave time after the release before rewording. Two more limits stay: never reword a prompt to a text that another card in the same lesson ever had (that would swap marks), and shipped number prompts stay frozen. Until the card-id progress release is live, Klingon Words and Phrases prompts stay frozen, as do all other shipped prompts.
 - **Retired in LB-36:** `mastery.js`, `leitner.js`, the quiz-count setting, speed levels, the overall rollup and the Test mode switch.
 - **To turn testing off:** change `testing: true` to `testing: false` in `src/features.js`. The testing markup (tagged `data-feature="testing"`) is then removed from the page, and nothing is recorded. Saved progress stays and comes back when it is turned on again.
+
+### Reset my progress (LB-64)
+
+- A button in Settings erases everything the app saved, for every lesson in every language: card marks, best test scores, the practice streak and the lesson timer settings. A confirm step in the same dialog comes first. The learner-facing behaviour is in `docs/requirements.md` section 5.
+- **Whitelist only.** It removes the three saved keys listed in `src/store.js` and nothing else. ⛔ Never call `localStorage.clear()`: other apps share this storage.
+- It always tries the real browser storage, even when the store has fallen back to memory. Full storage looks the same as blocked storage to the app and still holds the old marks.
+- **Order:** end any running test, remove the keys, redraw the numbers, reload the page. If the reload never comes, a 5-second timer closes the dialog, so its buttons do not stay dead.
+- **Failure rule:** each key is checked after removal. If any removal cannot be confirmed, the page does not reload, the dialog says so and points to the browser route. It never claims success.
+- It shows and works the same with testing switched off.
+- **Known limits:** a second open tab shows old numbers until it is used, and a test open there can still save its result. A page restored by Back redraws its known count and streak (`pageshow` in `index.html`), but may keep an old timer until reloaded, and a test left running there can still save. It is not ended on purpose: that would also end a test on every ordinary Back.
+- **A new saved key must be added to the whitelist in `src/store.js`**, so the reset covers it. Any new saved data also needs its line on the privacy page.
 
 ### Page counter (LB-36) — built, ships DARK
 
@@ -328,5 +340,6 @@ These are reference/history. They never deploy.
 All **client-side** (browser `localStorage`; no accounts, no backend, no pricing — personal use):
 - A **settings modal**, opened from a hamburger menu — live.
 - A **per-lesson reveal timer** (1–20s, default 5s) — live.
+- A **"Reset my progress"** button in Settings (LB-64) — built. See "Reset my progress".
 - **Score mode** ("Test me", self-rated, "N of M known", personal best, calm streak) — built and ON (LB-36). See "Score mode".
 - **Page counter** — built, ships dark (LB-36). See "Page counter".

@@ -35,6 +35,7 @@ test("LBStore: loads and exposes the public surface", () => {
   assert.ok(LBStore, "window.LBStore must be defined after load");
   assert.equal(typeof LBStore.get, "function", "get must be a function");
   assert.equal(typeof LBStore.set, "function", "set must be a function");
+  assert.equal(typeof LBStore.clearAll, "function", "clearAll must be a function (LB-64)");
   assert.equal(LBStore.VERSION, 1, "VERSION must be 1");
   // LBStore.KEYS is an array from the vm realm, so prototype-strict deepEqual
   // would fail on the realm boundary; compare contents via join instead.
@@ -259,7 +260,7 @@ test("LB-36: old lb.* keys are never read, written or deleted", () => {
 
   const touchedLb = reads.concat(writes, removes).filter((k) => k.startsWith("lb."));
   assert.equal(touchedLb.length, 0, "no storage call may name an lb.* key");
-  assert.equal(removes.length, 0, "the store never deletes anything");
+  assert.equal(removes.length, 0, "get and set never delete anything (only clearAll does, LB-64)");
   assert.equal(realGet("lb.prefs"), JSON.stringify({ v: 1, lessons: { x: { revealMs: 9000 } } }),
     "the other app's lb.prefs is untouched");
 });

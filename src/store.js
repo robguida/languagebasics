@@ -179,10 +179,39 @@
     return rawSet(key, str);
   }
 
+  /* clearAll() — LB-64 "Reset my progress".
+   * Removes this app's keys and nothing else: it walks the whitelist above and
+   * takes no key argument. Never clear() and never walk localStorage itself,
+   * because other apps on the same origin keep their data there.
+   *
+   * It always tries the real localStorage, even when `backend` is null: the
+   * start-up probe also fails when storage is FULL, and full storage still
+   * holds the old marks. A key counts as removed only when reading it back
+   * gives null. One key's failure never stops the others. Never throws.
+   * Returns { ok: every key confirmed, failed: [keys not confirmed] }. */
+  function clearAll() {
+    var keys = Object.keys(KEYS);
+    var failed = [];
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var gone = false;
+      delete memory[key];
+      try {
+        window.localStorage.removeItem(key);
+        gone = window.localStorage.getItem(key) === null;
+      } catch (err) {
+        console.warn("[store] could not remove " + key, err);
+      }
+      if (!gone) failed.push(key);
+    }
+    return { ok: failed.length === 0, failed: failed };
+  }
+
   // Public surface. Small and obvious by design.
   window.LBStore = {
     get: get,
     set: set,
+    clearAll: clearAll,
     VERSION: VERSION,
     PREFIX: PREFIX,
     persistent: persistent,

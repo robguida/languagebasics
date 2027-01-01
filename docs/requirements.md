@@ -1,6 +1,6 @@
 # LanguageBasics — requirements (plain English)
 
-Last updated: 2027-01-01 (LB-62). Update this file whenever a requirement changes.
+Last updated: 2027-01-01 (LB-64). Update this file whenever a requirement changes.
 This file describes what is true on the current branch. For code layout and commands, see `CLAUDE.md`.
 
 ## 1. What the app is
@@ -76,11 +76,31 @@ This file describes what is true on the current branch. For code layout and comm
 1. A settings menu opens from a hamburger button.
 2. The reveal timer is set per lesson, from 1 to 20 seconds. The default is 5.
 
+### 5a. Reset my progress (LB-64)
+1. Settings has a "Reset my progress" button.
+2. It erases everything the app saved, for every lesson in every language:
+   1. Card marks ("I knew it" and "Not yet").
+   2. Best test scores.
+   3. The practice streak.
+   4. Saved lesson timer settings. The owner decided on 2027-01-01 that these go too.
+3. A confirm step comes first, in the same dialog.
+   1. Focus starts on Cancel.
+   2. Cancel, Escape, the X and a click outside erase nothing.
+   3. The confirm buttons ignore input for the first half second, so a double-click cannot erase.
+4. It removes only the three keys `languagebasics.prefs`, `languagebasics.progress` and `languagebasics.streak`. Other apps on bengusa.pro keep their data.
+5. It always tries the real browser storage, even when the app fell back to memory. Full storage looks the same as blocked storage to the app, and still holds the old marks.
+6. A running test is ended first. Then the keys are removed. Then the numbers on the page are redrawn and the page reloads to show the fresh state. If the reload never comes, the dialog closes by itself after 5 seconds.
+7. Each key is checked after removal. If any removal cannot be confirmed, the page does not reload. The dialog says so and points to the browser route. It never claims success. For the first half second, Close, the X and a click outside do nothing, so a double-click cannot dismiss the message. Escape still closes it.
+8. The button shows and works the same when score mode is switched off.
+9. Known limits. A second open tab shows old numbers until it is used, and a test open there can still save its result. The browser's Back button can bring back an earlier page: its known count and streak are redrawn, but it may keep an old timer setting until it is reloaded, and a test left running there can still save.
+10. There is no undo, no backup, and no reset of one lesson or one language.
+
 ## 6. Privacy
 1. Progress, settings and streak are saved in the browser only. Nothing is sent anywhere.
 2. A plain privacy page is linked from the study screen, the test screen, the results dialog and Settings.
 3. The page counter is built but off. Turning it on needs the site code, updated page rules, a referrer header, a changed privacy page and the owner's go.
 4. The app never reads, writes or deletes browser storage keys that belong to other apps on the same site.
+5. Under "How to delete it", the privacy page names the "Reset my progress" button first (section 5a). The browser route is second. The warning that it also wipes other apps' data stays right after the browser route.
 
 ### 6a. Klingon notice
 1. A short notice line shows whenever a Klingon lesson is open, and only then: "Klingon is a trademark of CBS Studios Inc. Fan-made; not affiliated with or endorsed by CBS or Paramount. Language created by Marc Okrand."
