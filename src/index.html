@@ -109,18 +109,22 @@
 
   <!-- Settings modal: STATIC markup, hidden by default. settings.js toggles the
        .open class to show/hide it (NEVER document.write — that would wipe the
-       page). role=dialog + aria-modal + the accessible name "Settings" make it a
-       proper modal dialog for assistive tech. -->
+       page). role=dialog + aria-modal + an accessible name that follows the
+       visible heading make it a proper modal dialog for assistive tech. -->
   <div id="settingsModal" class="modal" role="dialog" aria-modal="true"
        aria-labelledby="settingsTitle" tabindex="-1">
     <div class="modal-panel">
       <div class="modal-head">
         <h2 id="settingsTitle" class="modal-title">Settings</h2>
+        <!-- LB-64: one heading per view; settings.js shows one and points the
+             dialog's aria-labelledby at it. -->
+        <h2 id="resetConfirmTitle" class="modal-title" hidden>Reset all progress?</h2>
+        <h2 id="resetFailedTitle" class="modal-title" hidden>Reset not confirmed</h2>
         <button id="settingsClose" class="modal-close" type="button"
                 aria-label="Close settings">&times;</button>
       </div>
 
-      <div class="modal-body">
+      <div id="settingsMain" class="modal-body">
         <!-- Per-lesson reveal timer (1-20s, default 5s). Value is per lesson. -->
         <div class="setting">
           <label for="revealSeconds" class="setting-label">
@@ -139,7 +143,41 @@
           </p>
         </div>
 
+        <!-- LB-64: not a testing-flag item. Saved progress stays in the browser
+             when testing is off, so the reset stays too. -->
+        <div class="setting setting-reset">
+          <button id="resetProgressBtn" type="button" class="secondary"
+                  aria-describedby="resetProgressHelp">Reset my progress</button>
+          <p id="resetProgressHelp" class="setting-help">Erases your card marks, best scores, streak and timer settings, in every language.</p>
+        </div>
+
         <p class="setting-privacy"><a id="settingsPrivacyLink" class="privacy-link-modal" href="privacy.html">Privacy: what's saved</a></p>
+      </div>
+
+      <!-- LB-64: the confirm step. Replaces the Settings content while shown. -->
+      <div id="resetConfirm" class="modal-body" hidden>
+        <div id="resetConfirmText" class="reset-text">
+          <p>This erases your "I knew it" and "Not yet" marks, best test scores, practice streak and timer settings.</p>
+          <p>It covers every lesson in every language. Other apps on bengusa.pro keep their data.</p>
+          <p>You can't undo this.</p>
+        </div>
+        <div class="reset-actions">
+          <button id="resetCancelBtn" type="button" class="secondary"
+                  aria-describedby="resetConfirmText">Cancel</button>
+          <button id="resetEraseBtn" type="button" class="danger">Erase my progress</button>
+        </div>
+      </div>
+
+      <!-- LB-64: shown when removal could not be confirmed. -->
+      <div id="resetFailed" class="modal-body" hidden>
+        <div id="resetFailedText" class="reset-text">
+          <p>We couldn't confirm that everything was removed. Your browser may be blocking storage. Some saved data may already be gone.</p>
+          <p>To clear it yourself, open your browser settings and clear the site data for bengusa.pro. This also wipes saved data for the other apps on bengusa.pro.</p>
+        </div>
+        <div class="reset-actions">
+          <button id="resetFailedCloseBtn" type="button" class="secondary"
+                  aria-describedby="resetFailedText">Close</button>
+        </div>
       </div>
     </div>
   </div>
@@ -412,6 +450,17 @@
       renderLessonReadout();
       renderStreak();
       wireTestMe();
+
+      // LB-64: Back can restore this page from the browser's back/forward cache.
+      // Redraw the numbers so erased progress is not shown.
+      if (typeof window.addEventListener === "function") {
+        window.addEventListener("pageshow", function (event) {
+          if (event && event.persisted === true && window.LBEngine &&
+              typeof window.LBEngine.refreshReadouts === "function") {
+            window.LBEngine.refreshReadouts();
+          }
+        });
+      }
 
       // LB-36: page counter (src/counter.js). Ships dark: sends nothing until a
       // GoatCounter code is set there. One ping per page load, with the
