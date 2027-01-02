@@ -77,8 +77,9 @@ const MUST_SAY = [
   "No cookies. No ads. The app does not track you.",
   "Anyone who uses this browser on this device can see it.",
   "In a private window, nothing is kept once you close it.",
-  "In your browser settings, clear the site data for bengusa.pro.",
-  "This also wipes saved data for the other apps on bengusa.pro.",
+  'On the lesson page, open Settings (the menu button at the top right) and choose "Reset my progress".',
+  "Or use your browser. In your browser settings, clear the site data for bengusa.pro. " +
+    "This also wipes saved data for the other apps on bengusa.pro.",
   "The server that sends you these pages keeps normal web logs.",
   "If this changes, this note changes first.",
 ];
@@ -89,6 +90,18 @@ test("privacy.html: every approved line is present", () => {
   for (const h of ["What we keep", "Where it lives", "How to delete it", "The pages themselves"]) {
     assert.ok(text.includes(h), "missing heading: " + h);
   }
+});
+
+test("privacy.html: 'How to delete it' is two bullets: the button, then the browser with its other-apps warning", () => {
+  const html = fs.readFileSync(PAGE_PATH, "utf8");
+  const m = /<h2>How to delete it<\/h2>\s*<ul>([\s\S]*?)<\/ul>/.exec(html);
+  assert.ok(m, "the section and its list");
+  const bullets = [...m[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => pageText(x[1]).trim());
+  assert.deepEqual(bullets, [
+    'On the lesson page, open Settings (the menu button at the top right) and choose "Reset my progress".',
+    "Or use your browser. In your browser settings, clear the site data for bengusa.pro. " +
+      "This also wipes saved data for the other apps on bengusa.pro.",
+  ]);
 });
 
 test("privacy.html: banned wording is absent", () => {

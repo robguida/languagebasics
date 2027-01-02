@@ -10,8 +10,11 @@
  *     Esc closes, focus returns to the hamburger on close
  *   - the per-lesson reveal-timer control (1-20s, default 5s) -> LBPrefs
  *     (LB-36: the only setting; card order and quiz count were retired)
+ *   - LB-64: "Reset my progress", with a confirm step and a failure message
+ *     that replace the Settings content inside the same dialog
  *
- * This module never touches the engine's live card flow. The timer override is
+ * This module never touches the engine's live card flow, with one exception:
+ * a reset (LB-64) ends a running test. The timer override is
  * read by the engine at start() via LBPrefs; a changed value applies on the
  * next deck/card build (i.e. next reload / lesson switch), which matches the
  * "per-lesson, read at build" contract.
@@ -36,6 +39,10 @@
     var closeBtn = document.getElementById("settingsClose");
     var timerInput = document.getElementById("revealSeconds");
     var timerValue = document.getElementById("revealSecondsValue");
+    var resetBtn = document.getElementById("resetProgressBtn");
+    var cancelBtn = document.getElementById("resetCancelBtn");
+    var eraseBtn = document.getElementById("resetEraseBtn");
+    var failedCloseBtn = document.getElementById("resetFailedCloseBtn");
 
     // If the static modal markup is absent for any reason, degrade silently
     // rather than throw — the flashcards still work without settings.
@@ -78,6 +85,106 @@
       });
       timerInput.addEventListener("change", persistTimer);
     }
+
+    // ----- LB-64: reset my progress -----
+    var VIEWS = {
+      main: { body: "settingsMain", title: "settingsTitle" },
+      confirm: { body: "resetConfirm", title: "resetConfirmTitle" },
+      failed: { body: "resetFailed", title: "resetFailedTitle" }
+    };
+    var view = "main";
+    var stepOpenedAt = 0;
+    var erasing = false;
+
+    function showView(name) {
+      view = name;
+      for (var key in VIEWS) {
+        var body = document.getElementById(VIEWS[key].body);
+        var title = document.getElementById(VIEWS[key].title);
+        if (body) body.hidden = (key !== name);
+        if (title) title.hidden = (key !== name);
+      }
+      modal.setAttribute("aria-labelledby", VIEWS[name].title);
+    }
+
+    function focusOn(el) {
+      if (el && typeof el.focus === "function") el.focus();
+    }
+
+    // The confirm buttons, and the failure view's Close, X and backdrop, ignore
+    // input just after their view opens, so a double-click cannot go on to erase,
+    // or to close the failure message unread. A device clock that jumps backwards
+    // does not keep them locked.
+    function stepLocked() {
+      var lockMs = (window.LBEngine && window.LBEngine.RATING_LOCK_MS) || 500;
+      var now = Date.now();
+      return now >= stepOpenedAt && now < stepOpenedAt + lockMs;
+    }
+
+    function askReset() {
+      stepOpenedAt = Date.now();
+      showView("confirm");
+      focusOn(cancelBtn);
+    }
+
+    function cancelReset() {
+      if (erasing || stepLocked()) return;
+      showView("main");
+      focusOn(resetBtn);
+    }
+
+    function refreshReadouts() {
+      try {
+        if (window.LBEngine && typeof window.LBEngine.refreshReadouts === "function") {
+          window.LBEngine.refreshReadouts();
+        }
+      } catch (err) {
+        console.warn("[settings] readout refresh failed", err);
+      }
+    }
+
+    function erase() {
+      if (erasing || stepLocked()) return;
+      erasing = true;
+      try {
+        // The test ends FIRST: going back to study can copy old marks into
+        // storage again, and a live test could still save one.
+        if (window.LBEngine && typeof window.LBEngine.stopTest === "function") {
+          window.LBEngine.stopTest(window.LB_LESSON);
+        }
+        if (window.LBStore.clearAll().ok) {
+          // Fresh numbers first, in case the reload is interrupted.
+          refreshReadouts();
+          window.location.reload(); // the dialog stays up until the page goes
+          // Still here 5 seconds later: let the learner out.
+          if (typeof window.setTimeout === "function") {
+            window.setTimeout(function () {
+              erasing = false;
+              close();
+            }, 5000);
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn("[settings] reset failed", err);
+      }
+      erasing = false;
+      stepOpenedAt = Date.now();
+      showView("failed");
+      focusOn(failedCloseBtn);
+      // Some keys may be gone: show what is actually left.
+      refreshReadouts();
+    }
+
+    // Close button, X and backdrop: the failure view ignores them while locked.
+    function closeUnlessLocked() {
+      if (view === "failed" && stepLocked()) return;
+      close();
+    }
+
+    if (resetBtn) resetBtn.addEventListener("click", askReset);
+    if (cancelBtn) cancelBtn.addEventListener("click", cancelReset);
+    if (eraseBtn) eraseBtn.addEventListener("click", erase);
 
     // ----- focus trap -----
     var FOCUSABLE = [
@@ -125,6 +232,12 @@
         close();
         return;
       }
+      // LB-64: a held Enter/Space acts once around the reset buttons.
+      if (event.repeat && (event.key === "Enter" || event.key === " ") &&
+          (view !== "main" || event.target === resetBtn)) {
+        event.preventDefault();
+        return;
+      }
       trap(event);
     }
 
@@ -137,6 +250,7 @@
       if (isOpen()) return;
       lastFocused = document.activeElement;
       seedControls();
+      showView("main"); // LB-64: never reopen on the confirm or failure view
       modal.classList.add("open");
       hamburger.setAttribute("aria-expanded", "true");
       document.addEventListener("keydown", onKeydown, true);
@@ -165,12 +279,13 @@
     hamburger.addEventListener("click", function () {
       if (isOpen()) close(); else open();
     });
-    if (closeBtn) closeBtn.addEventListener("click", close);
+    if (closeBtn) closeBtn.addEventListener("click", closeUnlessLocked);
+    if (failedCloseBtn) failedCloseBtn.addEventListener("click", closeUnlessLocked);
 
     // Click on the backdrop (the modal element itself, outside the dialog panel)
     // closes — a common, expected affordance.
     modal.addEventListener("click", function (event) {
-      if (event.target === modal) close();
+      if (event.target === modal) closeUnlessLocked();
     });
 
     // Expose a tiny surface for tests / future tickets.

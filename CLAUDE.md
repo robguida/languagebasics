@@ -10,7 +10,8 @@ LanguageBasics is a hobby **language flashcard web app**. RandBMedia-owned (Rob'
 
 - **Live at:** `https://bengusa.pro/languagebasics/` (on bengusa.pro's Lightsail box). For the old address, see "Old host" under Deploy.
 - **5 languages:** Albanian (`sq`, Tosk), Spanish (`es`), Japanese (`ja`), Bengali (`bn`) and Klingon (`tlh`). Every language has the same sections (LB-54): number lessons 1 to 6, an Alphabet / script section, and Words 1 to 5 + Phrases 1 to 5 decks. The build refuses a language that lacks any (see "Adding a language").
-- **Albanian also has a Verbs section (LB-62):** 4 decks of 12, 8, 12 and 8 cards, plus a mixed deck of 24. The owner allowed this exception for verbs only. The same-sections rule still stands.
+- **Albanian also has a Verbs section (LB-62):** 4 decks of 12, 8, 12 and 8 cards, plus a mixed deck of 24. The owner allowed this exception for verbs. The same-sections rule still stands.
+- **Albanian also has a "Numbers 100–999,999" section (LB-68):** 5 decks of 14, 12, 12, 10 and 14 cards (62 in all). Four go up by size of number, and the fifth is prices. It sits right after "Numbers", and Verbs stays last. It is for Albanian only, at the owner's request. The same-sections rule still stands.
 - **Klingon (`tlh`, LB-44, LB-54) has every section.** Numbers lessons 1 to 6 (11, 9, 8, 80, 45 and 20 cards), Alphabet (4 decks: vowels 5, consonants 17, letter groups 4, all 26), Words 1 to 5 (6, 7, 10, 15 and 10 cards) and Phrases 1 to 5 (3, 4, 8, 8 and 6 cards). Some decks are smaller than in the other languages because only real Klingon is used. The linguist owns every Klingon form, hint and the notice text. See "Klingon (LB-44)".
 - **Live number lessons (each language):**
   1. Lesson 1 — Numbers 0–10 (11 cards)
@@ -20,7 +21,7 @@ LanguageBasics is a hobby **language flashcard web app**. RandBMedia-owned (Rob'
   5. Lesson 5 — Big Number Roots (LB-45): 56 cards in `sq`, `es` and `ja`; 64 in `bn` (adds 200,000–900,000, because Bengali counts in lakh). `revealMs` 5000.
   6. Lesson 6 — Number Builder (LB-45): 20 compound cards in every language (e.g. 101, 1,500, 44,444, 2,500,000), in value order. `revealMs` 10000.
 - **Nothing is parked now.** Lessons 5 and 6 were parked in LB-34 and came back live in LB-45. Parking still works the same way (see "Parked lessons").
-- **Number prompts:** every language uses one prompt format, Western comma strings such as `"1,250,000"`. A shipped number prompt is frozen: never reword it (see "Progress by card id (LB-56)" under Score mode). Bengali teaches lakh in the answer. Japanese answers use one script line and one reading line per 万 group. Answers have at most 4 lines.
+- **Number prompts:** every language uses one prompt format, Western comma strings such as `"1,250,000"`. A shipped number or price prompt is frozen: never reword it (see "Progress by card id (LB-56)" under Score mode). Bengali teaches lakh in the answer. Japanese answers use one script line and one reading line per 万 group. Answers have at most 4 lines. Albanian's price prompts (LB-68) are different: an amount with "lek" or "euros", or a short phrase or question about old and new lek.
 - A flashcard shows a prompt, you say it out loud, a timer runs, then the answer + pronunciation reveal.
 
 ---
@@ -55,8 +56,8 @@ src/
   content/                # GENERATED from data/*.json — do not hand-edit
     languages.js          # GENERATED manifest: every language + live lesson (id, count, rollup)
     sq/ es/ ja/ bn/ tlh/  # GENERATED per-language lesson files (window.LB_LESSON):
-                          #   lesson-1..4, alphabet-*, words-1..5, phrases-1..5
-                          #   (sq only, LB-62: verbs-*)
+                          #   lesson-1..6, alphabet-*, words-1..5, phrases-1..5
+                          #   (sq only: verbs-* from LB-62, numbers-* from LB-68)
 data/                     # LB-41: lesson data, one JSON file per language — edit HERE. NOT served
   sq.json es.json ja.json bn.json tlh.json
 scripts/                  # dev tools, NOT served
@@ -69,17 +70,22 @@ test/                     # node --test suite (NOT served)
   schema.test.js          # per-lesson schema + card-count checks (incl. parked), read from the data
   build-data.test.js      # LB-41: generated files match the JSON; validator rules
   lb34-testing-flag.test.js  # testing flag + parked-lesson checks
-                          # LB-45 adds: prompts unique within every lesson; number prompts are whole
-                          #   numbers and the roots lesson covers 100, 1,000, 10,000 and 1,000,000;
+                          # LB-45 adds: prompts unique within every lesson; number prompts in the
+                          #   "Numbers" group are whole numbers and the roots lesson covers 100, 1,000, 10,000 and 1,000,000;
                           #   a unit test for the prompt fit (fitPrompt)
   ...                     # engine, manifest, game, progress, streak, counter,
                           # test-mode, score-integration, etc.
   verbs.test.js           # LB-62: verb deck counts, the mixed deck, prompts up to 30 characters and
                           #   not repeated in a deck, hints filled in with no " / "
+  numbers-commerce.test.js  # LB-68: builds each Albanian answer and hint from the digits, using the cards
+                          #   of lessons 1, 2, 3 and 5 (the money words are typed in the test); pins
+                          #   deck counts, labels, reveal times, order, prompts and the old/new lek
+                          #   cards word for word
   helpers/load-lesson.js  # vm sandbox loader (src/content or parked/content)
   helpers/load-data.js    # LB-42: reads data/*.json with the build's own parser
   lb56-card-ids.test.js   # LB-56: every generated card carries its id; the engine's id pattern matches the build's
   lb56-progress-by-id.test.js  # LB-56: progress by card id, the one-time copy, going back a release; the game and progress id patterns match the build's
+  lb64-reset.test.js      # LB-64: the reset button: only the three keys go, Cancel erases nothing, failure never reads as success
   fixtures/progress-lb36.js.txt  # LB-56: a frozen copy of the older progress code, used to test going back a release.
                           #   It must stay .txt: every .js file under test/ runs as a test
   fixtures/shipped-lesson-ids.json  # lesson ids that have shipped (see "Adding a language")
@@ -107,9 +113,20 @@ package.json              # name, test / build:data / check:data scripts — no 
   3. **One-time copy:** when a lesson opens (only when testing is on, and the deck is not empty), old prompt-keyed marks are copied into `ids`. It copies only what is missing, never overwrites, and writes only if it copied something. With empty storage, or testing off, nothing is written.
   4. **The storage key and its version do not change. Never bump the version** (an older release would read the progress as empty and wipe it). No new top-level key either.
   5. Marks stay per lesson. The combined alphabet deck keeps its own marks, apart from the decks its cards come from. The mixed verb deck (`verbs-all`) does the same.
-  6. **Rewording rule:** once the card-id progress release (LB-56) is live, a card's prompt may be reworded, and learners who have opened that lesson since then keep their marks. One limit: a learner who has not opened that lesson since this release went live still has the mark saved under the old wording, so rewording that card loses their mark for it. Leave time after the release before rewording. Two more limits stay: never reword a prompt to a text that another card in the same lesson ever had (that would swap marks), and shipped number prompts stay frozen. Until the card-id progress release is live, Klingon Words and Phrases prompts stay frozen, as do all other shipped prompts.
+  6. **Rewording rule:** once the card-id progress release (LB-56) is live, a card's prompt may be reworded, and learners who have opened that lesson since then keep their marks. One limit: a learner who has not opened that lesson since this release went live still has the mark saved under the old wording, so rewording that card loses their mark for it. Leave time after the release before rewording. Two more limits stay: never reword a prompt to a text that another card in the same lesson ever had (that would swap marks), and shipped number and price prompts stay frozen. Until the card-id progress release is live, Klingon Words and Phrases prompts stay frozen, as do all other shipped prompts.
 - **Retired in LB-36:** `mastery.js`, `leitner.js`, the quiz-count setting, speed levels, the overall rollup and the Test mode switch.
 - **To turn testing off:** change `testing: true` to `testing: false` in `src/features.js`. The testing markup (tagged `data-feature="testing"`) is then removed from the page, and nothing is recorded. Saved progress stays and comes back when it is turned on again.
+
+### Reset my progress (LB-64)
+
+- A button in Settings erases everything the app saved, for every lesson in every language: card marks, best test scores, the practice streak and the lesson timer settings. A confirm step in the same dialog comes first. The learner-facing behaviour is in `docs/requirements.md` section 5.
+- **Whitelist only.** It removes the three saved keys listed in `src/store.js` and nothing else. ⛔ Never call `localStorage.clear()`: other apps share this storage.
+- It always tries the real browser storage, even when the store has fallen back to memory. Full storage looks the same as blocked storage to the app and still holds the old marks.
+- **Order:** end any running test, remove the keys, redraw the numbers, reload the page. If the reload never comes, a 5-second timer closes the dialog, so its buttons do not stay dead.
+- **Failure rule:** each key is checked after removal. If any removal cannot be confirmed, the page does not reload, the dialog says so and points to the browser route. It never claims success.
+- It shows and works the same with testing switched off.
+- **Known limits:** a second open tab shows old numbers until it is used, and a test open there can still save its result. A page restored by Back redraws its known count and streak (`pageshow` in `index.html`), but may keep an old timer until reloaded, and a test left running there can still save. It is not ended on purpose: that would also end a test on every ordinary Back.
+- **A new saved key must be added to the whitelist in `src/store.js`**, so the reset covers it. Any new saved data also needs its line on the privacy page.
 
 ### Page counter (LB-36) — built, ships DARK
 
@@ -133,7 +150,7 @@ package.json              # name, test / build:data / check:data scripts — no 
 - **Answers are byte-exact:** case matters (`Soch`, `loS`, `wa'maH`) and the apostrophe is always the straight one (U+0027). Millions keep their double apostrophe (`wa''uy'`). Never retype, trim or "fix" quotes in Klingon text. `test/klingon.test.js` guards this.
 - **Cards with a one-line `note`** (10,000 and 100,000) keep it in the data only. It is never written to a generated file or shown.
 - **To switch Klingon off:** remove `data/tlh.json`, run `npm run build:data`, then `npm test`. The build deletes the generated Klingon files and the manifest row (the empty `src/content/tlh/` folder may stay). The same-sections rule only checks files that exist, so removing the whole file is fine; the release tool's outside check only checks languages in the release. `test/klingon.test.js` skips itself with a stated reason, and the data-keyed checks in `test/ip-format.test.js` and `test/lb44-notice.test.js` follow the data. Once Klingon has shipped, also taking its lines out of `test/fixtures/shipped-lesson-ids.json` and `card-id-high-marks.json` needs the owner's go. That is the one exception to "never lower or remove a line".
-- **Pinned counts:** `test/klingon.test.js` pins the lesson list (in picker order) and every card count on purpose (Numbers 11, 9, 8, 80, 45, 20; Alphabet 5, 17, 4, 26; Words 6, 7, 10, 15, 10; Phrases 3, 4, 8, 8, 6), as an acceptance check. So changing these cards needs a test edit too. Some Albanian decks are also pinned, by `test/verbs.test.js`, `test/words.test.js`, `test/phrases.test.js` and `test/alphabet-combined.test.js` (see "Card counts").
+- **Pinned counts:** `test/klingon.test.js` pins the lesson list (in picker order) and every card count on purpose (Numbers 11, 9, 8, 80, 45, 20; Alphabet 5, 17, 4, 26; Words 6, 7, 10, 15, 10; Phrases 3, 4, 8, 8, 6), as an acceptance check. So changing these cards needs a test edit too. Some Albanian decks are also pinned, by `test/numbers-commerce.test.js`, `test/verbs.test.js`, `test/words.test.js`, `test/phrases.test.js` and `test/alphabet-combined.test.js` (see "Card counts").
 - **Release:** all 20 Klingon lessons are in `test/fixtures/shipped-lesson-ids.json`; 19 are in `test/fixtures/card-id-high-marks.json`, because `alphabet-all` is built from references and has no cards of its own. When a new Klingon lesson ships, add its lesson id to `test/fixtures/shipped-lesson-ids.json` and its highest card id to `test/fixtures/card-id-high-marks.json`.
 
 ### Parked lessons (LB-34)
@@ -164,7 +181,7 @@ package.json              # name, test / build:data / check:data scripts — no 
 4. **Text guard** on notice lines and card notes: refused are control characters (TAB, CR and LF included), hidden formatting characters (text-direction controls, zero-width characters including ZWJ and ZWNJ, BOM), lone surrogates, unassigned code points, line and paragraph separators, `*/` and `<`; the text must be in NFC form and a string. Notice text (full lines and short) also refuses Private Use characters, invisible filler characters (Hangul fillers, the braille blank, non-ASCII spaces), blank text (spaces only), and text with no letter or number in it. A blank card note is refused too. Lengths count code points. The guard covers notice and note text only. Do not widen it to titles, answers, hints or names without a ticket (Bengali needs ZWJ and ZWNJ there).
 5. A language marked free only never goes in anything that is sold.
 
-**Same sections in every language (LB-54).** Every language file must have lesson-1 to lesson-6, words-1 to words-5, phrases-1 to phrases-5 and at least one `alphabet-*` lesson. A parked lesson counts. Only missing sections are refused, so an extra one passes (Albanian's Verbs). A file missing any is refused: the error names what is missing, it is listed with the other errors, and nothing is written. Deck sizes may differ by language. The lesson-5 exemption is gone.
+**Same sections in every language (LB-54).** Every language file must have lesson-1 to lesson-6, words-1 to words-5, phrases-1 to phrases-5 and at least one `alphabet-*` lesson. A parked lesson counts. Only missing sections are refused, so an extra one passes (Albanian's Verbs and "Numbers 100–999,999"). A file missing any is refused: the error names what is missing, it is listed with the other errors, and nothing is written. Deck sizes may differ by language. The lesson-5 exemption is gone.
 
 **Made-up test languages.** The tests build them in memory, next to the real data, and they never ship. `qaa` (status `owned`, a 3-line notice and a ruling, all sections; `test/fixtures/data-extra/qaa.json`) must pass. `qab` (Numbers only, `free`, empty notice; `test/fixtures/data-refused/qab.json`) must be refused, with each missing section named.
 
@@ -192,7 +209,7 @@ package.json              # name, test / build:data / check:data scripts — no 
 - `order` is a unique positive number and sets the language order. `defaultLesson` must be a live (not parked) lesson. `rollup` is required (true/false). `revealMs`, `recallPrompt`, `parked` and `notes` are optional.
 - On each card, `id`, `prompt`, `answer` and `hint` are required. The build accepts any string as `hint`, even `""`, but the tests require a non-empty hint on every card. `audio` is optional.
 - **`formatVersion` is 2 (LB-43).** A version 1 file is refused, and the error says how to move it up. Every language file has an `ip` block (see "The `ip` block" below).
-- Every language has the same sections (see "Same sections in every language"). A language may not drop a group. Each language keeps its own deck sizes and topic labels. The one extra group is Albanian's Verbs (LB-62).
+- Every language has the same sections (see "Same sections in every language"). A language may not drop a group. Each language keeps its own deck sizes and topic labels. The two extra groups are Albanian's "Numbers 100–999,999" (LB-68, right after "Numbers") and Verbs (LB-62, last). "Numbers 100–999,999" is its own group because the plain-numbers test applies to the group named "Numbers", where a price such as "1,700 lek" would fail.
 - Each lesson has exactly one of `cards` or `cardRefs`. The combined alphabet decks (`alphabet-all`) use `cardRefs`: a list of card ids from the other alphabet decks, so their cards are never copied. Albanian's `verbs-all` works the same way: it points at the 24 cards of `verbs-am-have` and `verbs-want-was`.
 - **Card `id`** (LB-56: the build writes it as the first field of every generated card line; a `cardRefs` deck card carries its source card's id; `languages.js` holds no ids): `<slug>.<NNN>`, NNN = the card's place when the data was converted, padded to 3 digits. It is never taken from the card text and is frozen: rewording or moving a card keeps its id. A new card gets the highest NNN used for that slug (counting retired ids) + 1. A deleted card's id goes into `retiredCardIds` and is never reused. Ids are opaque labels (the slug plus a number) and carry no content.
 - `notes` hold the comments that used to sit in the `.js` files. They are never written to `src/`.
@@ -204,7 +221,7 @@ Each generated lesson file assigns one global and pushes one registry entry:
 window.LB_LESSON = {
   id: "sq/lesson-1",                 // string, matches the ?lesson= value
   title: "Albanian Tosk Numbers: 0–10",
-  revealMs: 5000,                    // optional; engine default 5000 (lesson 6 = 10000, verb sentence decks = 8000)
+  revealMs: 5000,                    // optional; engine default 5000 (lesson 6 = 10000, verb sentence decks = 8000, numbers-* = 7000 to 10000)
   // recallPrompt: "...",            // reserved: accepted, never read or shown today
   cards: [
     { id: "lesson-1.001", prompt: 0, answer: "zero", hint: "Zeh rō", audio: "" },
@@ -228,7 +245,7 @@ window.LB_LESSON = {
 
 \* The engine treats `hint`/`audio` as optional, but the **current dataset fills `hint` on every card** and the schema test enforces non-empty hints app-wide (including the parked lessons).
 
-**Multi-part answers:** `sq/lesson-2` and every Japanese (`ja`) and Bengali (`bn`) numbers, words and phrases deck use `" | "` as a line separator, as do lesson 6 in all 5 languages and lesson 5 in `ja` and `bn` (Klingon lesson 5 does not use it). `sq/verbs-am-have`, `sq/verbs-want-was` and `sq/verbs-all` use it on the he/she cards. The engine renders it as `<br>`. The engine also auto-shrinks the font for long answers so they fit the card. For big-number prompts, `fitPrompt` in `src/engine.js` (LB-45) shrinks the prompt to fit the card width on one line, so a number never splits in the middle.
+**Multi-part answers:** `sq/lesson-2` and every Japanese (`ja`) and Bengali (`bn`) numbers, words and phrases deck use `" | "` as a line separator, as do lesson 6 in all 5 languages and lesson 5 in `ja` and `bn` (Klingon lesson 5 does not use it). `sq/verbs-am-have`, `sq/verbs-want-was` and `sq/verbs-all` use it on the he/she cards. `sq/numbers-1000-9999` uses it too, as do some cards in `sq/numbers-10000-99999`, `sq/numbers-100000-999999` and `sq/numbers-prices`. The engine renders it as `<br>`. The engine also auto-shrinks the font for long answers so they fit the card. For big-number prompts, `fitPrompt` in `src/engine.js` (LB-45) shrinks the prompt to fit the card width on one line, so a number never splits in the middle.
 
 ---
 
@@ -244,7 +261,7 @@ npm run build:data   # regenerate after editing data/ — then commit the JSON A
 
 - Tests live in `test/` and load the real `src/` files (engine + lesson data) inside a `node:vm` sandbox with a minimal `window`/DOM shim — Node built-ins only (`node:test`, `node:assert`, `node:fs`, `node:vm`, `node:path`).
 - Coverage: per-lesson schema + exact card counts, the reveal/next toggle state machine, loop-resilience (one bad card is skipped, never aborts the deck), score mode (ratings, the 500 ms lock, results, practice rounds, personal best), progress, streak, prefs, store and the page counter.
-- **Card counts:** the cards in `data/<code>.json` are the truth; `npm run build:data` writes each lesson's `count` into `languages.js`, and the tests read the same counts from the JSON (LB-42), so changing a lesson's cards usually needs no test edit. Some decks are pinned, so update these tests along with their cards: `test/klingon.test.js` (all Klingon decks), `test/verbs.test.js` (Albanian Verbs: counts, labels, reveal times, Verbs is last), `test/words.test.js` (Albanian Words, 62 cards), `test/phrases.test.js` (Albanian Phrases, 32 cards) and `test/alphabet-combined.test.js` (Albanian Alphabet, 36 cards). **To delete a card, put its `id` in `retiredCardIds`.** `test/schema.test.js` guards this two ways: the "no gap below the highest id" test fails on a card deleted from the middle of a lesson, and the "every locked id" test fails on any deleted card up to the lesson's locked highest id in `test/fixtures/card-id-high-marks.json`, the last card included. Adding cards needs no edit there. Once new cards ship, raise that lesson's id in the file to its new highest one (add a line for a new lesson or language). Only ever raise or add; never lower or remove a line.
+- **Card counts:** the cards in `data/<code>.json` are the truth; `npm run build:data` writes each lesson's `count` into `languages.js`, and the tests read the same counts from the JSON (LB-42), so changing a lesson's cards usually needs no test edit. Some decks are pinned, so update these tests along with their cards: `test/klingon.test.js` (all Klingon decks), `test/numbers-commerce.test.js` (Albanian "Numbers 100–999,999", 62 cards: counts, labels, reveal times, order, prompts; it also takes its words from lessons 1, 2, 3 and 5 and checks itself on the cards below 1,000,000 in lessons 4, 5 and 6, so rewording or retiring those can fail it), `test/verbs.test.js` (Albanian Verbs: counts, labels, reveal times, Verbs is last), `test/words.test.js` (Albanian Words, 62 cards), `test/phrases.test.js` (Albanian Phrases, 32 cards) and `test/alphabet-combined.test.js` (Albanian Alphabet, 36 cards). **To delete a card, put its `id` in `retiredCardIds`.** `test/schema.test.js` guards this two ways: the "no gap below the highest id" test fails on a card deleted from the middle of a lesson, and the "every locked id" test fails on any deleted card up to the lesson's locked highest id in `test/fixtures/card-id-high-marks.json`, the last card included. Adding cards needs no edit there. Once new cards ship, raise that lesson's id in the file to its new highest one (add a line for a new lesson or language). Only ever raise or add; never lower or remove a line.
 
 ---
 
@@ -328,5 +345,6 @@ These are reference/history. They never deploy.
 All **client-side** (browser `localStorage`; no accounts, no backend, no pricing — personal use):
 - A **settings modal**, opened from a hamburger menu — live.
 - A **per-lesson reveal timer** (1–20s, default 5s) — live.
+- A **"Reset my progress"** button in Settings (LB-64) — built. See "Reset my progress".
 - **Score mode** ("Test me", self-rated, "N of M known", personal best, calm streak) — built and ON (LB-36). See "Score mode".
 - **Page counter** — built, ships dark (LB-36). See "Page counter".

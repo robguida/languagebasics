@@ -781,7 +781,8 @@
       showRating(false);
       toggleBtn.textContent = COPY.nextCard;
       setAttr(toggleBtn, "aria-label", COPY.nextCardAria);
-      focusEl(toggleBtn);
+      // LB-64: the timer can run out behind Settings; keep focus in the dialog.
+      if (!settingsOpen()) focusEl(toggleBtn);
     }
 
     function advance() {
@@ -1086,10 +1087,28 @@
     start(lesson);
   }
 
+  /* LB-64: end the test only if one is running (a card or its results dialog).
+   * endTest() alone would start a second study session on top of the live one
+   * and double its button and key listeners. Returns true if it ended one. */
+  function stopTest(lesson) {
+    if (activeTestTeardown === null) return false;
+    endTest(lesson);
+    return true;
+  }
+
+  /* LB-64: redraw "N of M known" and the streak from storage. It only calls the
+   * page's hooks; it does not mark the day as practiced. */
+  function refreshReadouts() {
+    emit("progress");
+    emit("practice");
+  }
+
   window.LBEngine = {
     start: start,
     startTest: startTest,
     endTest: endTest,
+    stopTest: stopTest,
+    refreshReadouts: refreshReadouts,
     knownSummary: knownSummary,
     on: on,
     DEFAULTS: DEFAULTS,
