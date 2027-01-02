@@ -22,6 +22,16 @@
         ]
       },
       {
+        label: "Numbers 100–999,999",
+        lessons: [
+          { id: "sq/numbers-100-999", label: "Lesson 1 — 100–999", count: 14, rollup: false },
+          { id: "sq/numbers-1000-9999", label: "Lesson 2 — 1,000–9,999", count: 12, rollup: false },
+          { id: "sq/numbers-10000-99999", label: "Lesson 3 — 10,000–99,999", count: 12, rollup: false },
+          { id: "sq/numbers-100000-999999", label: "Lesson 4 — 100,000–999,999", count: 10, rollup: false },
+          { id: "sq/numbers-prices", label: "Lesson 5 — Prices", count: 14, rollup: false }
+        ]
+      },
+      {
         label: "Alphabet",
         lessons: [
           { id: "sq/alphabet-vowels", label: "Lesson 1 — Vowels", count: 7, rollup: true },

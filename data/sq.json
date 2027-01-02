@@ -307,6 +307,138 @@
       ]
     },
     {
+      "label": "Numbers 100–999,999",
+      "notes": [
+        "Albanian numbers from 100 to 999,999, and prices. Albanian Tosk only,",
+        "from the project's linguistics review, applied verbatim."
+      ],
+      "lessons": [
+        {
+          "slug": "numbers-100-999",
+          "label": "Lesson 1 — 100–999",
+          "title": "Albanian Tosk Numbers: 100–999",
+          "revealMs": 7000,
+          "rollup": false,
+          "notes": [
+            "sq / numbers-100-999 — three-digit numbers."
+          ],
+          "cards": [
+            { "id": "numbers-100-999.001", "prompt": "108", "answer": "njëqind e tetë", "hint": "Nyuh chind eh Teh t" },
+            { "id": "numbers-100-999.002", "prompt": "112", "answer": "njëqind e dymbëdhjetë", "hint": "Nyuh chind eh Doom buh they yet" },
+            { "id": "numbers-100-999.003", "prompt": "246", "answer": "dyqind e dyzet e gjashtë", "hint": "Doo chind eh Doo zet eh Gyosht" },
+            { "id": "numbers-100-999.004", "prompt": "250", "answer": "dyqind e pesëdhjetë", "hint": "Doo chind eh Pes they yet" },
+            { "id": "numbers-100-999.005", "prompt": "305", "answer": "treqind e pesë", "hint": "Trreh chind eh Pes" },
+            { "id": "numbers-100-999.006", "prompt": "371", "answer": "treqind e shtatëdhjetë e një", "hint": "Trreh chind eh Shtah t they yet eh Nyuh" },
+            { "id": "numbers-100-999.007", "prompt": "415", "answer": "katërqind e pesëmbëdhjetë", "hint": "Kah ter chind eh Pes buh they yet" },
+            { "id": "numbers-100-999.008", "prompt": "480", "answer": "katërqind e tetëdhjetë", "hint": "Kah ter chind eh Teh t they yet" },
+            { "id": "numbers-100-999.009", "prompt": "529", "answer": "pesëqind e njëzet e nëntë", "hint": "Pes chind eh Nyuh zet eh Nuhn t" },
+            { "id": "numbers-100-999.010", "prompt": "692", "answer": "gjashtëqind e nëntëdhjetë e dy", "hint": "Gyosht chind eh Nuhn t they yet eh Doo" },
+            { "id": "numbers-100-999.011", "prompt": "719", "answer": "shtatëqind e nëntëmbëdhjetë", "hint": "Shtah t chind eh Nuhn t buh they yet" },
+            { "id": "numbers-100-999.012", "prompt": "837", "answer": "tetëqind e tridhjetë e shtatë", "hint": "Teh t chind eh Tree they yet eh Shtah t" },
+            { "id": "numbers-100-999.013", "prompt": "860", "answer": "tetëqind e gjashtëdhjetë", "hint": "Teh t chind eh Gyosht they yet" },
+            { "id": "numbers-100-999.014", "prompt": "904", "answer": "nëntëqind e katër", "hint": "Nuhn t chind eh Kah ter" }
+          ]
+        },
+        {
+          "slug": "numbers-1000-9999",
+          "label": "Lesson 2 — 1,000–9,999",
+          "title": "Albanian Tosk Numbers: 1,000–9,999",
+          "revealMs": 10000,
+          "rollup": false,
+          "notes": [
+            "sq / numbers-1000-9999 — four-digit numbers.",
+            "The answer shows on two lines."
+          ],
+          "cards": [
+            { "id": "numbers-1000-9999.001", "prompt": "1,250", "answer": "një mijë | e dyqind e pesëdhjetë", "hint": "Nyuh me yeh eh Doo chind eh Pes they yet" },
+            { "id": "numbers-1000-9999.002", "prompt": "1,906", "answer": "një mijë | e nëntëqind e gjashtë", "hint": "Nyuh me yeh eh Nuhn t chind eh Gyosht" },
+            { "id": "numbers-1000-9999.003", "prompt": "2,005", "answer": "dy mijë | e pesë", "hint": "Doo me yeh eh Pes" },
+            { "id": "numbers-1000-9999.004", "prompt": "2,050", "answer": "dy mijë | e pesëdhjetë", "hint": "Doo me yeh eh Pes they yet" },
+            { "id": "numbers-1000-9999.005", "prompt": "2,500", "answer": "dy mijë | e pesëqind", "hint": "Doo me yeh eh Pes chind" },
+            { "id": "numbers-1000-9999.006", "prompt": "3,600", "answer": "tre mijë | e gjashtëqind", "hint": "Trreh me yeh eh Gyosht chind" },
+            { "id": "numbers-1000-9999.007", "prompt": "4,350", "answer": "katër mijë | e treqind e pesëdhjetë", "hint": "Kah ter me yeh eh Trreh chind eh Pes they yet" },
+            { "id": "numbers-1000-9999.008", "prompt": "5,118", "answer": "pesë mijë | e njëqind e tetëmbëdhjetë", "hint": "Pes me yeh eh Nyuh chind eh Teh t buh they yet" },
+            { "id": "numbers-1000-9999.009", "prompt": "6,015", "answer": "gjashtë mijë | e pesëmbëdhjetë", "hint": "Gyosht me yeh eh Pes buh they yet" },
+            { "id": "numbers-1000-9999.010", "prompt": "7,045", "answer": "shtatë mijë | e dyzet e pesë", "hint": "Shtah t me yeh eh Doo zet eh Pes" },
+            { "id": "numbers-1000-9999.011", "prompt": "8,432", "answer": "tetë mijë | e katërqind e tridhjetë e dy", "hint": "Teh t me yeh eh Kah ter chind eh Tree they yet eh Doo" },
+            { "id": "numbers-1000-9999.012", "prompt": "9,781", "answer": "nëntë mijë | e shtatëqind e tetëdhjetë e një", "hint": "Nuhn t me yeh eh Shtah t chind eh Teh t they yet eh Nyuh" }
+          ]
+        },
+        {
+          "slug": "numbers-10000-99999",
+          "label": "Lesson 3 — 10,000–99,999",
+          "title": "Albanian Tosk Numbers: 10,000–99,999",
+          "revealMs": 10000,
+          "rollup": false,
+          "notes": [
+            "sq / numbers-10000-99999 — five-digit numbers."
+          ],
+          "cards": [
+            { "id": "numbers-10000-99999.001", "prompt": "12,000", "answer": "dymbëdhjetë mijë", "hint": "Doom buh they yet me yeh" },
+            { "id": "numbers-10000-99999.002", "prompt": "13,400", "answer": "trembëdhjetë mijë | e katërqind", "hint": "Trrem buh they yet me yeh eh Kah ter chind" },
+            { "id": "numbers-10000-99999.003", "prompt": "15,000", "answer": "pesëmbëdhjetë mijë", "hint": "Pes buh they yet me yeh" },
+            { "id": "numbers-10000-99999.004", "prompt": "17,060", "answer": "shtatëmbëdhjetë mijë | e gjashtëdhjetë", "hint": "Shtah t buh they yet me yeh eh Gyosht they yet" },
+            { "id": "numbers-10000-99999.005", "prompt": "20,000", "answer": "njëzet mijë", "hint": "Nyuh zet me yeh" },
+            { "id": "numbers-10000-99999.006", "prompt": "25,000", "answer": "njëzet e pesë mijë", "hint": "Nyuh zet eh Pes me yeh" },
+            { "id": "numbers-10000-99999.007", "prompt": "38,750", "answer": "tridhjetë e tetë mijë | e shtatëqind e pesëdhjetë", "hint": "Tree they yet eh Teh t me yeh eh Shtah t chind eh Pes they yet" },
+            { "id": "numbers-10000-99999.008", "prompt": "40,000", "answer": "dyzet mijë", "hint": "Doo zet me yeh" },
+            { "id": "numbers-10000-99999.009", "prompt": "50,000", "answer": "pesëdhjetë mijë", "hint": "Pes they yet me yeh" },
+            { "id": "numbers-10000-99999.010", "prompt": "52,019", "answer": "pesëdhjetë e dy mijë | e nëntëmbëdhjetë", "hint": "Pes they yet eh Doo me yeh eh Nuhn t buh they yet" },
+            { "id": "numbers-10000-99999.011", "prompt": "71,386", "answer": "shtatëdhjetë e një mijë | e treqind e tetëdhjetë e gjashtë", "hint": "Shtah t they yet eh Nyuh me yeh eh Trreh chind eh Teh t they yet eh Gyosht" },
+            { "id": "numbers-10000-99999.012", "prompt": "96,000", "answer": "nëntëdhjetë e gjashtë mijë", "hint": "Nuhn t they yet eh Gyosht me yeh" }
+          ]
+        },
+        {
+          "slug": "numbers-100000-999999",
+          "label": "Lesson 4 — 100,000–999,999",
+          "title": "Albanian Tosk Numbers: 100,000–999,999",
+          "revealMs": 10000,
+          "rollup": false,
+          "notes": [
+            "sq / numbers-100000-999999 — six-digit numbers."
+          ],
+          "cards": [
+            { "id": "numbers-100000-999999.001", "prompt": "150,000", "answer": "njëqind e pesëdhjetë mijë", "hint": "Nyuh chind eh Pes they yet me yeh" },
+            { "id": "numbers-100000-999999.002", "prompt": "208,000", "answer": "dyqind e tetë mijë", "hint": "Doo chind eh Teh t me yeh" },
+            { "id": "numbers-100000-999999.003", "prompt": "307,500", "answer": "treqind e shtatë mijë | e pesëqind", "hint": "Trreh chind eh Shtah t me yeh eh Pes chind" },
+            { "id": "numbers-100000-999999.004", "prompt": "400,020", "answer": "katërqind mijë | e njëzet", "hint": "Kah ter chind me yeh eh Nyuh zet" },
+            { "id": "numbers-100000-999999.005", "prompt": "420,000", "answer": "katërqind e njëzet mijë", "hint": "Kah ter chind eh Nyuh zet me yeh" },
+            { "id": "numbers-100000-999999.006", "prompt": "500,000", "answer": "pesëqind mijë", "hint": "Pes chind me yeh" },
+            { "id": "numbers-100000-999999.007", "prompt": "518,040", "answer": "pesëqind e tetëmbëdhjetë mijë | e dyzet", "hint": "Pes chind eh Teh t buh they yet me yeh eh Doo zet" },
+            { "id": "numbers-100000-999999.008", "prompt": "764,000", "answer": "shtatëqind e gjashtëdhjetë e katër mijë", "hint": "Shtah t chind eh Gyosht they yet eh Kah ter me yeh" },
+            { "id": "numbers-100000-999999.009", "prompt": "873,926", "answer": "tetëqind e shtatëdhjetë e tre mijë | e nëntëqind e njëzet e gjashtë", "hint": "Teh t chind eh Shtah t they yet eh Trreh me yeh eh Nuhn t chind eh Nyuh zet eh Gyosht" },
+            { "id": "numbers-100000-999999.010", "prompt": "999,999", "answer": "nëntëqind e nëntëdhjetë e nëntë mijë | e nëntëqind e nëntëdhjetë e nëntë", "hint": "Nuhn t chind eh Nuhn t they yet eh Nuhn t me yeh eh Nuhn t chind eh Nuhn t they yet eh Nuhn t" }
+          ]
+        },
+        {
+          "slug": "numbers-prices",
+          "label": "Lesson 5 — Prices",
+          "title": "Albanian Tosk Numbers: Prices",
+          "revealMs": 8000,
+          "rollup": false,
+          "notes": [
+            "sq / numbers-prices — prices in lek and euros, and old and new lek."
+          ],
+          "cards": [
+            { "id": "numbers-prices.001", "prompt": "110 lek", "answer": "njëqind e dhjetë lekë", "hint": "Nyuh chind eh They yet lek" },
+            { "id": "numbers-prices.002", "prompt": "190 lek", "answer": "njëqind e nëntëdhjetë lekë", "hint": "Nyuh chind eh Nuhn t they yet lek" },
+            { "id": "numbers-prices.003", "prompt": "450 lek", "answer": "katërqind e pesëdhjetë lekë", "hint": "Kah ter chind eh Pes they yet lek" },
+            { "id": "numbers-prices.004", "prompt": "800 lek", "answer": "tetëqind lekë", "hint": "Teh t chind lek" },
+            { "id": "numbers-prices.005", "prompt": "1,700 lek", "answer": "një mijë | e shtatëqind lekë", "hint": "Nyuh me yeh eh Shtah t chind lek" },
+            { "id": "numbers-prices.006", "prompt": "3,500 lek", "answer": "tre mijë | e pesëqind lekë", "hint": "Trreh me yeh eh Pes chind lek" },
+            { "id": "numbers-prices.007", "prompt": "45,000 lek", "answer": "dyzet e pesë mijë lekë", "hint": "Doo zet eh Pes me yeh lek" },
+            { "id": "numbers-prices.008", "prompt": "90,000 lek", "answer": "nëntëdhjetë mijë lekë", "hint": "Nuhn t they yet me yeh lek" },
+            { "id": "numbers-prices.009", "prompt": "720 euros", "answer": "shtatëqind e njëzet euro", "hint": "Shtah t chind eh Nyuh zet eh oo roh" },
+            { "id": "numbers-prices.010", "prompt": "145,000 euros", "answer": "njëqind e dyzet e pesë mijë euro", "hint": "Nyuh chind eh Doo zet eh Pes me yeh eh oo roh" },
+            { "id": "numbers-prices.011", "prompt": "new lek", "answer": "lekë të reja", "hint": "Lek tuh reh yah" },
+            { "id": "numbers-prices.012", "prompt": "old lek", "answer": "lekë të vjetra", "hint": "Lek tuh vyet rah" },
+            { "id": "numbers-prices.013", "prompt": "New lek or old lek?", "answer": "Lekë të reja apo të vjetra?", "hint": "Lek tuh reh yah ah poh tuh vyet rah" },
+            { "id": "numbers-prices.014", "prompt": "5,000 old lek = ? new lek", "answer": "pesëqind lekë të reja", "hint": "Pes chind lek tuh reh yah" }
+          ]
+        }
+      ]
+    },
+    {
       "label": "Alphabet",
       "notes": [],
       "lessons": [
